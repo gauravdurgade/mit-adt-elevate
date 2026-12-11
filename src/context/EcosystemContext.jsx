@@ -10,11 +10,23 @@ import {
   TNP_OPPORTUNITIES,
   TNP_TRAINING_PROGRAMS,
 } from '../data/mockPlatformData';
-import { getHistoricalSnapshot } from '../utils/competencyEngine';
+import {
+  computeInstitutionalSummary,
+  computeTnpSummary,
+  getHistoricalSnapshot,
+} from '../utils/competencyEngine';
 
 const CONFIG_STORAGE_KEY = 'mit_adt_elevate_config_v1';
 const DATA_STORAGE_KEY = 'mit_adt_elevate_data_v1';
 const STUDENT_UI_STORAGE_KEY = 'mit_adt_elevate_student_ui_v1';
+const TNP_STORAGE_KEY = 'mit_adt_elevate_tnp_v1';
+
+const DEFAULT_TNP_ENROLLMENTS = {
+  'tnp-prog-1': [{ studentId: 'aarav-sharma', status: 'Completed (Demo)', enrolledSemester: 6 }],
+  'tnp-prog-2': [{ studentId: 'rohan-patil', status: 'Enrolled (Demo)', enrolledSemester: 6 }],
+  'tnp-prog-3': [{ studentId: 'ananya-deshmukh', status: 'Completed (Demo)', enrolledSemester: 6 }],
+  'tnp-prog-4': [{ studentId: 'meera-kulkarni', status: 'Enrolled (Demo)', enrolledSemester: 6 }],
+};
 
 const DEFAULT_STUDENT_UI = {
   activeStudentId: 'aarav-sharma',
@@ -51,6 +63,45 @@ export function EcosystemProvider({ children }) {
   );
 
   const [assessmentCycles, setAssessmentCycles] = useState(DEFAULT_ASSESSMENT_CYCLES);
+  const [adminSemesterNumber, setAdminSemesterNumber] = useState(6);
+  const [tnpSemesterNumber, setTnpSemesterNumber] = useState(6);
+  const [tnpProgramEnrollments, setTnpProgramEnrollments] = useState(() =>
+    readStoredJson(TNP_STORAGE_KEY, DEFAULT_TNP_ENROLLMENTS)
+  );
+
+  const institutionalSummary = useMemo(
+    () =>
+      computeInstitutionalSummary(
+        students,
+        CONFIRMED_SCHOOLS,
+        adminSemesterNumber,
+        competencyConfig,
+        PATHWAY_CATALOG
+      ),
+    [students, adminSemesterNumber, competencyConfig]
+  );
+
+  const tnpSummary = useMemo(
+    () =>
+      computeTnpSummary(
+        students,
+        CONFIRMED_SCHOOLS,
+        tnpSemesterNumber,
+        competencyConfig,
+        PATHWAY_CATALOG,
+        TNP_TRAINING_PROGRAMS,
+        tnpProgramEnrollments
+      ),
+    [students, tnpSemesterNumber, competencyConfig, tnpProgramEnrollments]
+  );
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(TNP_STORAGE_KEY, JSON.stringify(tnpProgramEnrollments));
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [tnpProgramEnrollments]);
 
   useEffect(() => {
     try {
@@ -169,15 +220,59 @@ export function EcosystemProvider({ children }) {
     setCompetencyConfig((prev) => (typeof updater === 'function' ? updater(prev) : updater));
   };
 
+  const enrollStudentInTnpProgram = (programId, studentId, semesterNumber) => {
+    setTnpProgramEnrollments((prev) => {
+      const currentList = prev[programId] || [];
+      if (currentList.some((item) => item.studentId === studentId)) {
+        return prev;
+      }
+      return {
+        ...prev,
+        [programId]: [
+          ...currentList,
+          {
+            studentId,
+            status: 'Enrolled (Demo)',
+            enrolledSemester: semesterNumber,
+          },
+        ],
+      };
+    });
+  };
+
+  const toggleTnpStudentCompletion = (programId, studentId) => {
+    setTnpProgramEnrollments((prev) => {
+      const currentList = prev[programId] || [];
+      return {
+        ...prev,
+        [programId]: currentList.map((item) =>
+          item.studentId === studentId
+            ? {
+                ...item,
+                status:
+                  item.status === 'Completed (Demo)'
+                    ? 'Enrolled (Demo)'
+                    : 'Completed (Demo)',
+              }
+            : item
+        ),
+      };
+    });
+  };
+
   const resetAllDemoData = () => {
     setCompetencyConfig(DEFAULT_COMPETENCY_CONFIG);
     setStudents(CASE_STUDY_STUDENTS);
     setStudentUiState(DEFAULT_STUDENT_UI);
     setAssessmentCycles(DEFAULT_ASSESSMENT_CYCLES);
+    setAdminSemesterNumber(6);
+    setTnpSemesterNumber(6);
+    setTnpProgramEnrollments(DEFAULT_TNP_ENROLLMENTS);
     try {
       localStorage.removeItem(CONFIG_STORAGE_KEY);
       localStorage.removeItem(DATA_STORAGE_KEY);
       localStorage.removeItem(STUDENT_UI_STORAGE_KEY);
+      localStorage.removeItem(TNP_STORAGE_KEY);
     } catch {
       // Ignore storage removal errors
     }
@@ -202,7 +297,16 @@ export function EcosystemProvider({ children }) {
     diagnosticPrompts: INITIAL_DIAGNOSTIC_PROMPTS,
     assessmentCycles,
     setAssessmentCycles,
+    adminSemesterNumber,
+    setAdminSemesterNumber,
+    institutionalSummary,
     facultyCoordinators: FACULTY_COORDINATORS_DEMO,
+    tnpSemesterNumber,
+    setTnpSemesterNumber,
+    tnpSummary,
+    tnpProgramEnrollments,
+    enrollStudentInTnpProgram,
+    toggleTnpStudentCompletion,
     tnpPrograms: TNP_TRAINING_PROGRAMS,
     tnpOpportunities: TNP_OPPORTUNITIES,
     resetAllDemoData,

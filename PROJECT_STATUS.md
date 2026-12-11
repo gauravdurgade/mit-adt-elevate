@@ -1,16 +1,17 @@
-# MIT-ADT ELEVATE — Project Status
+# MIT-ADT ELEVATE — Project Status (Final Prototype Release)
 
-## Completed Work
-- **Phase 1**: Vite + React JSX + Tailwind CSS v4 (`@tailwindcss/vite`), React Router, Lucide React, Recharts, official logo in `public/assets/`, and MIT-ADT brand tokens in `src/index.css`.
-- **Phase 2**: Role-selection landing page (`/`), shared header & role switcher, responsive sidebars, separate Student/Admin/T&P shells, persistent demo notice, and Case Studies entry (`/case-studies`).
-- **Phase 3**: 6 confirmed Schools (`schoolsConfig.js`), configurable mentor-pending competency framework (`competencyConfig.js`), 4 longitudinal 8-semester student datasets (`src/data/caseStudies/`), centralized platform catalog (`mockPlatformData.js`), `competencyEngine.js`, and `EcosystemContext.jsx`.
-- **Phase 4**: Full Student Dashboard and interactive Student Journey (`/student/dashboard`, `/student/assessments`, `/student/competencies`, `/student/pathway`, `/student/journey`, `/student/profile`) powered by `EcosystemContext` and `getHistoricalSnapshot()`.
-- **Pre-Phase-5 Deployment Prep**:
-  - Added `vercel.json` SPA rewrite for React Router routes.
-  - Added `React.lazy()` + `<Suspense>` route code-splitting in `src/routes/AppRoutes.jsx` and Rollup vendor chunking in `vite.config.js`.
-  - Verified clean Git readiness, deployment-safe asset paths (`/assets/official-mit-adt-logo.png`), and zero hardcoded localhost URLs or secrets.
+## Completed Phases (Phases 1–8)
+- **Phase 1 — Foundation & Design System**: React + Vite (JSX) + Tailwind CSS v4 (`@tailwindcss/vite`), React Router, Lucide React, Recharts, official MIT-ADT logo in `public/assets/official-mit-adt-logo.png`, and brand tokens in `src/index.css`.
+- **Phase 2 — Shared Shell, Role Selection & Navigation**: Landing portal (`/`), `AppTopBar` with live role switcher, responsive `RoleSidebar` + mobile slide-over drawer, separate `StudentLayout`, `AdminLayout`, and `TnpLayout`, and persistent `DemoDataBanner`.
+- **Phase 3 — Centralized Mock Data, Competency Framework & Engine**: Six confirmed Schools (`schoolsConfig.js`), configurable mentor-pending framework (`competencyConfig.js`), four 8-semester longitudinal student datasets (`src/data/caseStudies/`), centralized platform catalog (`mockPlatformData.js`), `competencyEngine.js`, and `EcosystemContext.jsx`.
+- **Phase 4 — Student Dashboard & Interactive Journey**: Complete `/student/*` experience (`dashboard`, `assessments`, `competencies`, `pathway`, `journey`, `profile`) with student/semester switching, Recharts Radar & Progress charts, interactive activity enrollment/completion, diagnostic simulator, print-ready profile, and `Reset Demo Data`.
+- **Phase 5 — Longitudinal Case Studies**: `/case-studies` gallery and `/case-studies/:studentId` 4-Year / 8-Semester interactive historical dashboard for Aarav Sharma (`SOC`), Rohan Patil (`SOCE`), Ananya Deshmukh (`SOBT`), and Meera Kulkarni (`SOD`), strictly isolated per semester and numerically synchronized with `/student/dashboard`.
+- **Phase 6 — University Administration Dashboard**: `/admin/*` (`dashboard`, `schools`, `students`, `framework`, `assessments`, `analytics`, `faculty`) with all 6 Schools, student directory, live Competency Framework rule editor propagating through `competencyEngine.js`, assessment cycles/rubrics, institutional CSV/print reports, and demo coordinator roles.
+- **Phase 7 — Training & Placement Dashboard**: `/tnp/*` (`dashboard`, `students`, `analytics`, `training`, `opportunities`, `readiness`, `reports`) with cross-School readiness & skill-gap analytics, interactive training enrollment/completion, fictional opportunity matching, non-probability readiness breakdown, and CSV/print exports.
+- **Phase 8 — Final Integration QA & Vercel Release**: End-to-end production preview QA across desktop (`1280x800`) and mobile (`375x812`), zero console/network errors, `vercel.json` SPA rewrites, and deployment via GitHub → Vercel.
 
-## Next Steps
-1. Push repository to GitHub and deploy first live preview on **Vercel** for guide review.
-2. **Phase 5**: Interactive Longitudinal Case Studies view (`/case-studies/:studentId`) with side-by-side Year 1–4 comparisons.
-3. **Phase 6 & 7**: Functional Admin Dashboard and Training & Placement Dashboard.
+## Known Prototype Limitations
+- **Frontend-Only Prototype**: No backend, database, real authentication, external APIs, or real AI models. Role switching simulates access client-side; production deployment would require university SSO and server-side RBAC.
+- **Illustrative Data & Configurable Rules**: All student profiles, scores, interventions, fictional partner organizations, and readiness percentages are illustrative demo data. Competency dimensions, weights, proficiency levels, and year targets remain configurable defaults pending mentor confirmation.
+- **School Coverage Scope**: All six confirmed Schools are configured university-wide; detailed 8-semester longitudinal student records are limited to Computing, Civil Engineering, Biotechnology, and Design (`SOES` and `SOBM` remain framework-configured without invented student statistics).
+- **Browser-Local Persistence**: Demo edits (framework configuration, student pathway activities, T&P training enrollments) persist in browser `localStorage` only and do not synchronize across devices. Fresh devices boot cleanly from bundled defaults, and `Reset Demo Data` restores the initial state.

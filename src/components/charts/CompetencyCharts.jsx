@@ -1,4 +1,6 @@
 import {
+  Bar,
+  BarChart,
   CartesianGrid,
   Legend,
   Line,
@@ -143,6 +145,53 @@ export function SemesterProgressChart({ timelineSemesters = [], height = 250 }) 
             dot={{ r: 3, fill: '#0F766E' }}
           />
         </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+export function BaselineVsCurrentBarChart({
+  gapAnalysis = [],
+  baselineScores = {},
+  currentLabel = 'Selected Semester',
+  height = 260,
+}) {
+  const data = gapAnalysis.map((item) => ({
+    name: item.shortName,
+    Baseline: Number(baselineScores[item.dimensionId] ?? 0),
+    Current: item.score,
+    Target: item.target,
+  }));
+
+  return (
+    <div style={{ width: '100%', height }}>
+      <ResponsiveContainer>
+        <BarChart data={data} margin={{ top: 10, right: 12, left: -14, bottom: 0 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
+          <XAxis
+            dataKey="name"
+            tick={{ fill: '#1E1B4B', fontSize: 11, fontWeight: 600 }}
+            axisLine={{ stroke: '#E5E7EB' }}
+            tickLine={false}
+          />
+          <YAxis
+            domain={[0, 100]}
+            tick={{ fill: '#6B7280', fontSize: 11 }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <Tooltip
+            contentStyle={{
+              borderRadius: '0.75rem',
+              border: '1px solid #E5E7EB',
+              fontSize: '12px',
+            }}
+          />
+          <Legend wrapperStyle={{ fontSize: '11px' }} />
+          <Bar dataKey="Baseline" name="Initial Baseline" fill="#CBD5E1" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="Current" name={currentLabel} fill="#6D3DE8" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="Target" name="Year Target (Demo)" fill="#10B981" radius={[4, 4, 0, 0]} />
+        </BarChart>
       </ResponsiveContainer>
     </div>
   );

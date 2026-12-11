@@ -1,11 +1,12 @@
 import { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AdminLayout, StudentLayout, TnpLayout } from '../components/layout/RoleLayouts';
-import { ROLE_IDS, ROLE_NAVIGATION } from '../config/navigationConfig';
 
 const RolePortalLanding = lazy(() => import('../pages/public/RolePortalLanding'));
-const CaseStudiesEntry = lazy(() => import('../pages/caseStudies/CaseStudiesEntry'));
-const ShellModulePlaceholder = lazy(() => import('../pages/common/ShellModulePlaceholder'));
+const CaseStudiesGallery = lazy(() => import('../pages/caseStudies/CaseStudiesGallery'));
+const LongitudinalCaseStudyView = lazy(() =>
+  import('../pages/caseStudies/LongitudinalCaseStudyView')
+);
 
 const StudentDashboard = lazy(() => import('../pages/student/StudentDashboard'));
 const CompetencyAssessments = lazy(() => import('../pages/student/CompetencyAssessments'));
@@ -13,6 +14,22 @@ const CompetenciesAndGaps = lazy(() => import('../pages/student/CompetenciesAndG
 const LearningPathway = lazy(() => import('../pages/student/LearningPathway'));
 const ProjectsAndJourney = lazy(() => import('../pages/student/ProjectsAndJourney'));
 const ProfessionalProfile = lazy(() => import('../pages/student/ProfessionalProfile'));
+
+const AdminDashboard = lazy(() => import('../pages/admin/AdminDashboard'));
+const SchoolsManagement = lazy(() => import('../pages/admin/SchoolsManagement'));
+const StudentManagement = lazy(() => import('../pages/admin/StudentManagement'));
+const CompetencyFramework = lazy(() => import('../pages/admin/CompetencyFramework'));
+const AssessmentManagement = lazy(() => import('../pages/admin/AssessmentManagement'));
+const InstitutionalAnalytics = lazy(() => import('../pages/admin/InstitutionalAnalytics'));
+const FacultyAndSettings = lazy(() => import('../pages/admin/FacultyAndSettings'));
+
+const TnpDashboard = lazy(() => import('../pages/tnp/TnpDashboard'));
+const TnpStudentAnalytics = lazy(() => import('../pages/tnp/TnpStudentAnalytics'));
+const TnpSkillGaps = lazy(() => import('../pages/tnp/TnpSkillGaps'));
+const TnpTrainingPrograms = lazy(() => import('../pages/tnp/TnpTrainingPrograms'));
+const TnpOpportunities = lazy(() => import('../pages/tnp/TnpOpportunities'));
+const TnpPlacementReadiness = lazy(() => import('../pages/tnp/TnpPlacementReadiness'));
+const TnpReports = lazy(() => import('../pages/tnp/TnpReports'));
 
 function RouteLoadingFallback() {
   return (
@@ -28,9 +45,10 @@ function AppRoutes() {
   return (
     <Suspense fallback={<RouteLoadingFallback />}>
       <Routes>
-        {/* Public Role Selection & Case Studies Entry */}
+        {/* Public Role Selection & Phase 5 Longitudinal Case Studies */}
         <Route path="/" element={<RolePortalLanding />} />
-        <Route path="/case-studies" element={<CaseStudiesEntry />} />
+        <Route path="/case-studies" element={<CaseStudiesGallery />} />
+        <Route path="/case-studies/:studentId" element={<LongitudinalCaseStudyView />} />
 
         {/* Phase 4 Student Dashboard & Journey Routes */}
         <Route path="/student" element={<StudentLayout />}>
@@ -44,29 +62,29 @@ function AppRoutes() {
           <Route path="*" element={<Navigate to="/student/dashboard" replace />} />
         </Route>
 
-        {/* Admin Shell Routes (Phase 6) */}
+        {/* Phase 6 Admin Dashboard Routes */}
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
-          {ROLE_NAVIGATION.admin.map((item) => (
-            <Route
-              key={item.path}
-              path={item.path.replace('/admin/', '')}
-              element={<ShellModulePlaceholder roleId={ROLE_IDS.ADMIN} />}
-            />
-          ))}
+          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="schools" element={<SchoolsManagement />} />
+          <Route path="students" element={<StudentManagement />} />
+          <Route path="framework" element={<CompetencyFramework />} />
+          <Route path="assessments" element={<AssessmentManagement />} />
+          <Route path="analytics" element={<InstitutionalAnalytics />} />
+          <Route path="faculty" element={<FacultyAndSettings />} />
           <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
         </Route>
 
-        {/* Training & Placement Shell Routes (Phase 7) */}
+        {/* Phase 7 Training & Placement Routes */}
         <Route path="/tnp" element={<TnpLayout />}>
           <Route index element={<Navigate to="/tnp/dashboard" replace />} />
-          {ROLE_NAVIGATION.tnp.map((item) => (
-            <Route
-              key={item.path}
-              path={item.path.replace('/tnp/', '')}
-              element={<ShellModulePlaceholder roleId={ROLE_IDS.TNP} />}
-            />
-          ))}
+          <Route path="dashboard" element={<TnpDashboard />} />
+          <Route path="students" element={<TnpStudentAnalytics />} />
+          <Route path="analytics" element={<TnpSkillGaps />} />
+          <Route path="training" element={<TnpTrainingPrograms />} />
+          <Route path="opportunities" element={<TnpOpportunities />} />
+          <Route path="readiness" element={<TnpPlacementReadiness />} />
+          <Route path="reports" element={<TnpReports />} />
           <Route path="*" element={<Navigate to="/tnp/dashboard" replace />} />
         </Route>
 

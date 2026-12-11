@@ -72,7 +72,8 @@ function AppTopBar({ onOpenMobileMenu, showMenuToggle = true }) {
               className="inline-flex items-center gap-2 bg-white text-mit-ink hover:bg-mit-violet-50 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer"
             >
               <span className="w-2 h-2 rounded-full bg-mit-violet-600 shrink-0" />
-              <span className="truncate max-w-28 sm:max-w-none">{activeRoleMeta.label}</span>
+              <span className="sm:hidden">{activeRoleMeta.shortLabel}</span>
+              <span className="hidden sm:inline">{activeRoleMeta.label}</span>
               <ChevronDown className={`w-4 h-4 text-mit-muted transition-transform ${roleMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
