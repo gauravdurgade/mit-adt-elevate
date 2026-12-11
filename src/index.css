@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@theme {
+  /* Fonts */
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+
+  /* MIT-ADT University Brand Tokens */
+  --color-mit-purple-950: #2A1447;
+  --color-mit-purple-900: #3B1F63;
+  --color-mit-purple-800: #4D2A7A;
+  --color-mit-purple-700: #5B2C8E;
+  --color-mit-violet-600: #6D3DE8;
+  --color-mit-violet-500: #7C3AED;
+  --color-mit-violet-100: #EDE9FE;
+  --color-mit-violet-50: #F3EEFF;
+
+  /* Surfaces & Neutrals */
+  --color-mit-canvas: #F7F5FF;
+  --color-mit-surface: #FFFFFF;
+  --color-mit-border: #E5E7EB;
+  --color-mit-ink: #1E1B4B;
+  --color-mit-slate: #4B5563;
+  --color-mit-muted: #6B7280;
+
+  /* University Seal & Accent Tokens */
+  --color-mit-gold-600: #A16207;
+  --color-mit-gold-500: #C59B27;
+  --color-mit-gold-50: #FEFCE8;
+
+  /* Role & Semantic Tokens */
+  --color-role-student: #6D3DE8;
+  --color-role-admin: #1D4ED8;
+  --color-role-tnp: #15803D;
+
+  /* Shadows */
+  --shadow-card: 0 1px 3px 0 rgb(30 27 75 / 0.05), 0 1px 2px -1px rgb(30 27 75 / 0.04);
+  --shadow-sidebar: 0 4px 16px -2px rgb(77 42 122 / 0.06);
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-mit-canvas);
+    color: var(--color-mit-ink);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+@layer components {
+  .mit-header-bar {
+    background: linear-gradient(90deg, #4D2A7A 0%, #5B2C8E 45%, #6D3DE8 100%);
+  }
+
+  .mit-card {
+    background-color: var(--color-mit-surface);
+    border: 1px solid var(--color-mit-border);
+    border-radius: 0.875rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .mit-sidebar-card {
+    background-color: var(--color-mit-surface);
+    border: 1px solid var(--color-mit-border);
+    border-radius: 1rem;
+    box-shadow: var(--shadow-sidebar);
+  }
+
+  .mit-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}

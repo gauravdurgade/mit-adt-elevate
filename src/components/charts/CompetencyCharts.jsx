@@ -1,0 +1,149 @@
+import {
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  PolarAngleAxis,
+  PolarGrid,
+  PolarRadiusAxis,
+  Radar,
+  RadarChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+
+export function CompetencyRadarChart({
+  gapAnalysis = [],
+  baselineScores = null,
+  showTarget = true,
+  showBaseline = false,
+  height = 290,
+}) {
+  const data = gapAnalysis.map((item) => ({
+    subject: item.shortName,
+    fullName: item.name,
+    Current: item.score,
+    Target: item.target,
+    Baseline: baselineScores ? Number(baselineScores[item.dimensionId] ?? 0) : undefined,
+  }));
+
+  return (
+    <div style={{ width: '100%', height }}>
+      <ResponsiveContainer>
+        <RadarChart data={data} outerRadius="72%">
+          <PolarGrid stroke="#E5E7EB" />
+          <PolarAngleAxis
+            dataKey="subject"
+            tick={{ fill: '#1E1B4B', fontSize: 11, fontWeight: 600 }}
+          />
+          <PolarRadiusAxis
+            angle={30}
+            domain={[0, 100]}
+            tick={{ fill: '#6B7280', fontSize: 10 }}
+            tickCount={5}
+          />
+          {showTarget && (
+            <Radar
+              name="Year Target (Demo)"
+              dataKey="Target"
+              stroke="#94A3B8"
+              strokeDasharray="4 4"
+              fill="#94A3B8"
+              fillOpacity={0.08}
+            />
+          )}
+          {showBaseline && baselineScores && (
+            <Radar
+              name="Initial Baseline"
+              dataKey="Baseline"
+              stroke="#D97706"
+              fill="#F59E0B"
+              fillOpacity={0.12}
+            />
+          )}
+          <Radar
+            name="Selected Semester"
+            dataKey="Current"
+            stroke="#6D3DE8"
+            strokeWidth={2.2}
+            fill="#6D3DE8"
+            fillOpacity={0.26}
+          />
+          <Tooltip
+            contentStyle={{
+              borderRadius: '0.75rem',
+              border: '1px solid #E5E7EB',
+              fontSize: '12px',
+            }}
+          />
+          <Legend wrapperStyle={{ fontSize: '11px' }} />
+        </RadarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+export function SemesterProgressChart({ timelineSemesters = [], height = 250 }) {
+  const data = timelineSemesters.map((sem) => ({
+    name: sem.semesterCode,
+    Competency: sem.overallScore,
+    SGPA10x: Math.round(sem.sgpa * 10),
+    sgpaRaw: sem.sgpa,
+  }));
+
+  return (
+    <div style={{ width: '100%', height }}>
+      <ResponsiveContainer>
+        <LineChart data={data} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
+          <XAxis
+            dataKey="name"
+            tick={{ fill: '#4B5563', fontSize: 11, fontWeight: 500 }}
+            axisLine={{ stroke: '#E5E7EB' }}
+            tickLine={false}
+          />
+          <YAxis
+            domain={[35, 100]}
+            tick={{ fill: '#6B7280', fontSize: 11 }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <Tooltip
+            formatter={(value, name, props) => {
+              if (name === 'SGPA (×10 Scale)') {
+                return [`${props.payload.sgpaRaw} SGPA`, 'SGPA'];
+              }
+              return [`${value} / 100`, 'Overall Competency (Demo)'];
+            }}
+            contentStyle={{
+              borderRadius: '0.75rem',
+              border: '1px solid #E5E7EB',
+              fontSize: '12px',
+            }}
+          />
+          <Legend wrapperStyle={{ fontSize: '11px' }} />
+          <Line
+            type="monotone"
+            dataKey="Competency"
+            name="Overall Competency (Demo)"
+            stroke="#6D3DE8"
+            strokeWidth={2.5}
+            dot={{ r: 4, fill: '#6D3DE8', strokeWidth: 2, stroke: '#FFFFFF' }}
+            activeDot={{ r: 6 }}
+          />
+          <Line
+            type="monotone"
+            dataKey="SGPA10x"
+            name="SGPA (×10 Scale)"
+            stroke="#0F766E"
+            strokeWidth={2}
+            strokeDasharray="4 4"
+            dot={{ r: 3, fill: '#0F766E' }}
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
