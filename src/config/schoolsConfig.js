@@ -1,35 +1,17 @@
-export const CONFIRMED_SCHOOLS = [
+/**
+ * Four-School Configuration for Readiness Analytics, Institutional Comparisons & Longitudinal Case Studies
+ * Kept strictly separate from the 9-School New Student Registration list in `registrationConfig.js`.
+ */
+export const ANALYTICS_SCHOOLS = [
   {
     id: 'SOC',
     code: 'SOC',
     name: 'School of Computing',
     shortName: 'Computing',
     hasCaseStudy: true,
-    caseStudyStudentId: 'aarav-sharma',
+    caseStudyStudentId: 'kabir-desai',
+    caseStudyStudentIds: ['kabir-desai', 'ishaan-verma'],
     samplePrograms: ['B.Tech — Computer Science & Engineering (Illustrative)'],
-    illustrativeCohortSize: 420,
-    isIllustrative: true,
-  },
-  {
-    id: 'SOES',
-    code: 'SOES',
-    name: 'School of Engineering Sciences',
-    shortName: 'Engineering Sciences',
-    hasCaseStudy: false,
-    caseStudyStudentId: null,
-    samplePrograms: ['B.Tech — Engineering Sciences Tracks (Illustrative)'],
-    illustrativeCohortSize: 310,
-    isIllustrative: true,
-  },
-  {
-    id: 'SOD',
-    code: 'SOD',
-    name: 'School of Design',
-    shortName: 'Design',
-    hasCaseStudy: true,
-    caseStudyStudentId: 'meera-kulkarni',
-    samplePrograms: ['B.Des — User Experience & Product Design (Illustrative)'],
-    illustrativeCohortSize: 240,
     isIllustrative: true,
   },
   {
@@ -37,36 +19,39 @@ export const CONFIRMED_SCHOOLS = [
     code: 'SOBM',
     name: 'School of Business and Management',
     shortName: 'Business & Management',
-    hasCaseStudy: false,
-    caseStudyStudentId: null,
-    samplePrograms: ['BBA / MBA — Management Tracks (Illustrative)'],
-    illustrativeCohortSize: 280,
+    hasCaseStudy: true,
+    caseStudyStudentId: 'nidhi-patwardhan',
+    caseStudyStudentIds: ['nidhi-patwardhan'],
+    samplePrograms: ['BBA / MBA — Business & Management (Illustrative)'],
     isIllustrative: true,
   },
   {
-    id: 'SOCE',
-    code: 'SOCE',
-    name: 'School of Civil Engineering',
-    shortName: 'Civil Engineering',
+    id: 'IOD',
+    code: 'IOD',
+    name: 'Institute of Design',
+    shortName: 'Institute of Design',
     hasCaseStudy: true,
-    caseStudyStudentId: 'rohan-patil',
-    samplePrograms: ['B.Tech — Civil Engineering (Illustrative)'],
-    illustrativeCohortSize: 190,
+    caseStudyStudentId: 'tara-nair',
+    caseStudyStudentIds: ['tara-nair'],
+    samplePrograms: ['B.Des — User Experience & Product Design (Illustrative)'],
     isIllustrative: true,
   },
   {
-    id: 'SOBT',
-    code: 'SOBT',
-    name: 'School of Biotechnology',
-    shortName: 'Biotechnology',
+    id: 'SOICS',
+    code: 'SOICS',
+    name: 'School of Indian Civil Services',
+    shortName: 'Indian Civil Services',
     hasCaseStudy: true,
-    caseStudyStudentId: 'ananya-deshmukh',
-    samplePrograms: ['B.Tech — Biotechnology (Illustrative)'],
-    illustrativeCohortSize: 160,
+    caseStudyStudentId: 'pranav-deshpande',
+    caseStudyStudentIds: ['pranav-deshpande'],
+    samplePrograms: ['B.A. (Hons) — Public Administration & Civil Services (Illustrative)'],
     isIllustrative: true,
   },
 ];
 
+// Backward-compatible alias consumed by Analytics, Admin, and T&P views
+export const CONFIRMED_SCHOOLS = ANALYTICS_SCHOOLS;
+
 export const SCHOOL_BY_ID = Object.fromEntries(
-  CONFIRMED_SCHOOLS.map((school) => [school.id, school])
+  ANALYTICS_SCHOOLS.map((school) => [school.id, school])
 );

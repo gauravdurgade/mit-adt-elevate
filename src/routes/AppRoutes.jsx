@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AdminLayout, StudentLayout, TnpLayout } from '../components/layout/RoleLayouts';
 
 const RolePortalLanding = lazy(() => import('../pages/public/RolePortalLanding'));
+const NewStudentRegistration = lazy(() => import('../pages/public/NewStudentRegistration'));
 const CaseStudiesGallery = lazy(() => import('../pages/caseStudies/CaseStudiesGallery'));
 const LongitudinalCaseStudyView = lazy(() =>
   import('../pages/caseStudies/LongitudinalCaseStudyView')
@@ -14,6 +15,7 @@ const CompetenciesAndGaps = lazy(() => import('../pages/student/CompetenciesAndG
 const LearningPathway = lazy(() => import('../pages/student/LearningPathway'));
 const ProjectsAndJourney = lazy(() => import('../pages/student/ProjectsAndJourney'));
 const ProfessionalProfile = lazy(() => import('../pages/student/ProfessionalProfile'));
+const EditFreshersProfile = lazy(() => import('../pages/student/EditFreshersProfile'));
 
 const AdminDashboard = lazy(() => import('../pages/admin/AdminDashboard'));
 const SchoolsManagement = lazy(() => import('../pages/admin/SchoolsManagement'));
@@ -35,7 +37,7 @@ function RouteLoadingFallback() {
   return (
     <div className="min-h-[40vh] flex items-center justify-center p-6">
       <div className="mit-card px-5 py-3 text-sm font-medium text-mit-slate">
-        Loading MIT-ADT ELEVATE view...
+        Loading STUDENTPULSE view...
       </div>
     </div>
   );
@@ -45,8 +47,9 @@ function AppRoutes() {
   return (
     <Suspense fallback={<RouteLoadingFallback />}>
       <Routes>
-        {/* Public Role Selection & Phase 5 Longitudinal Case Studies */}
+        {/* Public Role Selection, New Student Registration & Longitudinal Case Studies */}
         <Route path="/" element={<RolePortalLanding />} />
+        <Route path="/register" element={<NewStudentRegistration />} />
         <Route path="/case-studies" element={<CaseStudiesGallery />} />
         <Route path="/case-studies/:studentId" element={<LongitudinalCaseStudyView />} />
 
@@ -59,6 +62,7 @@ function AppRoutes() {
           <Route path="pathway" element={<LearningPathway />} />
           <Route path="journey" element={<ProjectsAndJourney />} />
           <Route path="profile" element={<ProfessionalProfile />} />
+          <Route path="edit-profile" element={<EditFreshersProfile />} />
           <Route path="*" element={<Navigate to="/student/dashboard" replace />} />
         </Route>
 

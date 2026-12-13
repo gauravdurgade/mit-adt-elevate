@@ -1,4 +1,5 @@
-import { Award, GraduationCap, Printer, ShieldAlert } from 'lucide-react';
+import { Award, GraduationCap, Pencil, Printer, ShieldAlert } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import StudentContextBar from '../../components/student/StudentContextBar';
 import { useEcosystem } from '../../context/EcosystemContext';
 
@@ -16,7 +17,7 @@ function ProfessionalProfile() {
         />
       </div>
 
-      {!snapshot.isFinalProfileAvailable && (
+      {!snapshot.isFinalProfileAvailable && !snapshot.isNewRegistration && (
         <div className="rounded-xl border border-mit-violet-100 bg-mit-violet-50/70 p-4 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-mit-ink print:hidden">
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-mit-violet-600 shrink-0" />
@@ -41,7 +42,7 @@ function ProfessionalProfile() {
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-mit-purple-800 bg-mit-violet-50 border border-mit-violet-100 rounded-full px-3 py-0.5">
               <GraduationCap className="w-3.5 h-3.5" />
-              MIT-ADT ELEVATE · Illustrative Competency Profile
+              STUDENTPULSE · Illustrative Competency Profile
             </div>
             <h2 className="text-2xl font-bold text-mit-ink pt-1">
               {snapshot.studentInfo.name}
@@ -56,22 +57,75 @@ function ProfessionalProfile() {
           </div>
 
           <div className="flex flex-col items-end gap-2">
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="print:hidden inline-flex items-center gap-1.5 rounded-lg border border-mit-border bg-white hover:bg-slate-50 text-mit-ink text-xs font-semibold px-3 py-1.5 transition-colors cursor-pointer"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              Print Profile
-            </button>
+            <div className="flex flex-wrap gap-2 print:hidden">
+              {snapshot.isNewRegistration && (
+                <Link
+                  to="/student/edit-profile"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-mit-violet-600 hover:bg-mit-purple-800 text-white text-xs font-semibold px-3 py-1.5 transition-colors"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  Edit Freshers Profile
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-mit-border bg-white hover:bg-slate-50 text-mit-ink text-xs font-semibold px-3 py-1.5 transition-colors cursor-pointer"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                Print Profile
+              </button>
+            </div>
             <div className="text-right">
               <div className="text-xs text-mit-muted">Snapshot Standing</div>
               <div className="text-sm font-bold text-mit-ink">
-                {snapshot.yearLabel} ({snapshot.semesterCode}) · CGPA {snapshot.cgpa} (Demo)
+                {snapshot.yearLabel} ({snapshot.semesterCode}) · CGPA{' '}
+                {typeof snapshot.cgpa === 'number' ? snapshot.cgpa : 'Pending'}
               </div>
             </div>
           </div>
         </div>
+
+        {/* Freshers Registration Details (only for newly registered students) */}
+        {snapshot.isNewRegistration && (
+          <div className="space-y-3">
+            <h3 className="text-base font-bold text-mit-ink">
+              Freshers Academic &amp; Registration Summary
+            </h3>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              <div className="rounded-xl border border-mit-border p-3 space-y-1">
+                <div className="font-bold text-mit-ink">Contact &amp; Personal</div>
+                <div className="text-mit-slate">Email: {snapshot.registrationData?.email || 'Not provided'}</div>
+                <div className="text-mit-slate">Phone: {snapshot.registrationData?.phone || 'Not provided'}</div>
+                <div className="text-mit-slate">City/State: {snapshot.freshersProfile?.cityState || 'Not provided'}</div>
+              </div>
+              <div className="rounded-xl border border-mit-border p-3 space-y-1">
+                <div className="font-bold text-mit-ink">10th, 12th &amp; Entrance</div>
+                <div className="text-mit-slate">10th: {snapshot.freshersProfile?.tenthScore || 'Not provided'}</div>
+                <div className="text-mit-slate">12th: {snapshot.freshersProfile?.twelfthScore || 'Not provided'}</div>
+                <div className="text-mit-slate">
+                  JEE / CET: {snapshot.freshersProfile?.jeeScore || snapshot.freshersProfile?.cetScore || 'Not provided'}
+                </div>
+              </div>
+              <div className="rounded-xl border border-mit-border p-3 space-y-1">
+                <div className="font-bold text-mit-ink">
+                  Attached Documents ({snapshot.freshersProfile?.documents?.length || 0})
+                </div>
+                {(snapshot.freshersProfile?.documents || []).length > 0 ? (
+                  <ul className="space-y-0.5 text-mit-slate">
+                    {snapshot.freshersProfile.documents.map((d) => (
+                      <li key={d.id} className="truncate">
+                        • {d.docType}: {d.fileName}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="text-mit-muted">No documents attached</div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Competency Summary Grid */}
         <div className="space-y-3">
@@ -80,8 +134,9 @@ function ProfessionalProfile() {
               Competency Assessment Summary ({snapshot.semesterCode})
             </h3>
             <span className="text-xs font-semibold text-mit-purple-800">
-              Overall: {snapshot.overallScore}/100 ({snapshot.overallLevel.label}) · Readiness:{' '}
-              {snapshot.readiness.score}% (Illustrative)
+              {snapshot.isAssessed
+                ? `Overall: ${snapshot.overallScore}/100 (${snapshot.overallLevel.label}) · Readiness: ${snapshot.readiness.score}%`
+                : 'Overall: Pending Assessment'}
             </span>
           </div>
 
@@ -90,7 +145,9 @@ function ProfessionalProfile() {
               <div key={dim.dimensionId} className="rounded-xl border border-mit-border p-3 space-y-1">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-mit-ink">{dim.name}</span>
-                  <span className="font-bold text-mit-purple-800 mit-tabular">{dim.score}/100</span>
+                  <span className="font-bold text-mit-purple-800 mit-tabular">
+                    {typeof dim.score === 'number' ? `${dim.score}/100` : 'Not Assessed'}
+                  </span>
                 </div>
                 <span className={`inline-block text-[10px] font-semibold border rounded-full px-2 py-0.5 ${dim.level.badgeClass}`}>
                   {dim.level.label}
@@ -107,20 +164,26 @@ function ProfessionalProfile() {
             Projects, Internships &amp; Milestones (Sem I – {snapshot.semesterCode})
           </h3>
           <div className="space-y-2">
-            {snapshot.cumulativeProjectsAndAchievements.map((item) => (
-              <div
-                key={item.id}
-                className="rounded-xl border border-mit-border bg-mit-canvas/35 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
-              >
-                <div>
-                  <span className="font-semibold text-mit-ink">{item.title}</span>
-                  <span className="text-mit-muted"> — {item.outcome}</span>
+            {snapshot.cumulativeProjectsAndAchievements.length > 0 ? (
+              snapshot.cumulativeProjectsAndAchievements.map((item) => (
+                <div
+                  key={item.id}
+                  className="rounded-xl border border-mit-border bg-mit-canvas/35 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+                >
+                  <div>
+                    <span className="font-semibold text-mit-ink">{item.title}</span>
+                    <span className="text-mit-muted"> — {item.outcome}</span>
+                  </div>
+                  <span className="font-semibold text-mit-purple-800">
+                    {item.type} · {item.semesterCode}
+                  </span>
                 </div>
-                <span className="font-semibold text-mit-purple-800">
-                  {item.type} · {item.semesterCode}
-                </span>
+              ))
+            ) : (
+              <div className="rounded-xl border border-dashed border-mit-border bg-mit-canvas/35 px-3.5 py-3 text-xs text-mit-muted">
+                No projects, internships, or milestones recorded yet.
               </div>
-            ))}
+            )}
           </div>
         </div>
 

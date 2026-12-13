@@ -1,4 +1,5 @@
 import { BookOpen, CheckCircle2, PlusCircle, Route } from 'lucide-react';
+import RecommendedFacultySessions from '../../components/shared/RecommendedFacultySessions';
 import StudentContextBar from '../../components/student/StudentContextBar';
 import { useEcosystem } from '../../context/EcosystemContext';
 
@@ -14,9 +15,11 @@ function LearningPathway() {
 
   if (!snapshot) return null;
 
-  const schoolCatalog = pathwayCatalog.filter((item) =>
-    item.applicableSchools.includes(snapshot.studentInfo.schoolId)
-  );
+  const schoolCatalog = snapshot.studentInfo.schoolId
+    ? pathwayCatalog.filter((item) =>
+        item.applicableSchools.includes(snapshot.studentInfo.schoolId)
+      )
+    : pathwayCatalog;
 
   const getActivityRecord = (id) =>
     activeStudentActivities.find((item) => item.id === id);
@@ -39,7 +42,12 @@ function LearningPathway() {
         </div>
 
         <div className="grid md:grid-cols-2 gap-3.5">
-          {snapshot.recommendedInterventions.map((rec) => {
+          {!snapshot.isAssessed ? (
+            <div className="md:col-span-2 rounded-xl border border-dashed border-mit-border bg-mit-canvas/50 p-4 text-xs sm:text-sm text-mit-slate">
+              <strong>Pending Assessment:</strong> Personalized skill-gap recommendations will appear once an initial or semester assessment is recorded. You can still browse and enroll in general modules from the catalog below.
+            </div>
+          ) : (
+            snapshot.recommendedInterventions.map((rec) => {
             const enrolled = getActivityRecord(rec.id);
             const isCompleted = enrolled?.status === 'Completed (Demo)';
 
@@ -91,8 +99,11 @@ function LearningPathway() {
                 </div>
               </div>
             );
-          })}
+            })
+          )}
         </div>
+
+        <RecommendedFacultySessions sessions={snapshot.recommendedFacultySessions} />
       </section>
 
       {/* Interactive Demo Enrollments */}
@@ -151,24 +162,32 @@ function LearningPathway() {
             Historical Interventions Completed (Sem I – {snapshot.semesterCode})
           </h2>
           <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-            {[...snapshot.cumulativeInterventions].reverse().map((item, idx) => (
-              <div
-                key={`${item.semesterCode}-${idx}`}
-                className="rounded-xl border border-mit-border bg-white p-3 flex items-start justify-between gap-2 text-xs"
-              >
-                <span className="text-mit-ink font-medium">{item.title}</span>
-                <span className="shrink-0 font-semibold text-mit-purple-800 bg-mit-violet-50 border border-mit-violet-100 rounded-full px-2 py-0.5">
-                  {item.semesterCode}
-                </span>
+            {snapshot.cumulativeInterventions.length > 0 ? (
+              [...snapshot.cumulativeInterventions].reverse().map((item, idx) => (
+                <div
+                  key={`${item.semesterCode}-${idx}`}
+                  className="rounded-xl border border-mit-border bg-white p-3 flex items-start justify-between gap-2 text-xs"
+                >
+                  <span className="text-mit-ink font-medium">{item.title}</span>
+                  <span className="shrink-0 font-semibold text-mit-purple-800 bg-mit-violet-50 border border-mit-violet-100 rounded-full px-2 py-0.5">
+                    {item.semesterCode}
+                  </span>
+                </div>
+              ))
+            ) : (
+              <div className="rounded-xl border border-dashed border-mit-border bg-mit-canvas/40 p-4 text-xs text-mit-muted">
+                No completed interventions recorded yet.
               </div>
-            ))}
+            )}
           </div>
         </div>
 
         <div className="mit-card p-5 space-y-3">
           <h2 className="text-base font-bold text-mit-ink flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-mit-violet-600" />
-            {snapshot.studentInfo.schoolName} Learning Catalog (Demo)
+            {snapshot.studentInfo.schoolId
+              ? `${snapshot.studentInfo.schoolName} Learning Catalog`
+              : 'General University Learning Catalog'}
           </h2>
           <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
             {schoolCatalog.map((item) => {

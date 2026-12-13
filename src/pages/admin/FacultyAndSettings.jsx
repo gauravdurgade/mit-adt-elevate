@@ -13,13 +13,13 @@ function FacultyAndSettings() {
       productionNote: 'University SSO + student-scoped read/write APIs.',
     },
     {
-      role: 'Administrator',
+      role: 'Administrator (Dept. and Central)',
       prototypeScope: 'Inspect institutional aggregates and edit browser-local configurable competency rules.',
       productionNote: 'MFA + server-side RBAC + mentor-approved policy versioning.',
     },
     {
       role: 'Training & Placement',
-      prototypeScope: 'Cross-School readiness & training requirement views (Phase 7).',
+      prototypeScope: 'Cross-School readiness & training requirement views.',
       productionNote: 'Placement cell RBAC + verified employer/drive data.',
     },
   ];
@@ -39,7 +39,7 @@ function FacultyAndSettings() {
           Prototype Access &amp; Browser-Local Persistence Notice
         </div>
         <p>
-          Role switching in MIT-ADT ELEVATE simulates access client-side for demonstration only. Any configuration edits or demo enrollments are stored exclusively in this browser&apos;s <code className="bg-amber-100 px-1 rounded">localStorage</code> and do not synchronize across devices. Production deployment would require real authentication and server-side authorization.
+          Role switching in STUDENTPULSE simulates access client-side for demonstration only. Any configuration edits or demo enrollments are stored exclusively in this browser&apos;s <code className="bg-amber-100 px-1 rounded">localStorage</code> and do not synchronize across devices. Production deployment would require real authentication and server-side authorization.
         </p>
       </section>
 

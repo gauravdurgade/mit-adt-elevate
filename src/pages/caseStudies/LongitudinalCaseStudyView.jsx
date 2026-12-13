@@ -19,8 +19,9 @@ import {
   CompetencyRadarChart,
   SemesterProgressChart,
 } from '../../components/charts/CompetencyCharts';
-import DemoDataBanner from '../../components/common/DemoDataBanner';
 import AppTopBar from '../../components/layout/AppTopBar';
+import CareerAlignmentSection from '../../components/shared/CareerAlignmentSection';
+import RecommendedFacultySessions from '../../components/shared/RecommendedFacultySessions';
 import StudentJourneyTimeline from '../../components/student/StudentJourneyTimeline';
 import { useEcosystem } from '../../context/EcosystemContext';
 import { compareSnapshots, getHistoricalSnapshot } from '../../utils/competencyEngine';
@@ -121,7 +122,6 @@ function LongitudinalCaseStudyView() {
   return (
     <div className="min-h-screen bg-mit-canvas flex flex-col">
       <AppTopBar showMenuToggle={false} />
-      <DemoDataBanner compact />
 
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-5">
         {/* Breadcrumb + Student Switcher */}
@@ -164,6 +164,11 @@ function LongitudinalCaseStudyView() {
                   <BookOpenCheck className="w-3 h-3" />
                   Longitudinal Case Study · Illustrative Demo Data
                 </span>
+                {student.isAlternativeJourney && (
+                  <span className="inline-flex items-center text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-0.5">
+                    Alternative Career Strengths (CSE)
+                  </span>
+                )}
                 <span className="text-[11px] font-mono text-mit-muted bg-slate-100 rounded px-2 py-0.5">
                   {snapshot.studentInfo.enrollmentNo}
                 </span>
@@ -360,7 +365,7 @@ function LongitudinalCaseStudyView() {
           <div className="lg:col-span-6 mit-card p-5 space-y-4">
             <div>
               <h2 className="text-base font-bold text-mit-ink">
-                Six-Dimension Competency Breakdown ({snapshot.semesterCode})
+                Seven-Dimension Competency Breakdown ({snapshot.semesterCode})
               </h2>
               <p className="text-xs text-mit-muted">
                 Illustrative scores, configurable levels &amp; net change since Sem I
@@ -439,7 +444,7 @@ function LongitudinalCaseStudyView() {
                 Baseline vs. {snapshot.semesterCode} vs. Year {snapshot.academicYear} Target
               </h2>
               <p className="text-xs text-mit-muted">
-                Side-by-side competency comparison across all six dimensions
+                Side-by-side competency comparison across all seven dimensions
               </p>
             </div>
             <BaselineVsCurrentBarChart
@@ -546,6 +551,8 @@ function LongitudinalCaseStudyView() {
                 ))}
               </div>
             </div>
+
+            <RecommendedFacultySessions sessions={snapshot.recommendedFacultySessions} />
           </div>
         </section>
 
@@ -636,8 +643,13 @@ function LongitudinalCaseStudyView() {
                 ))}
               </div>
             </div>
+
+            <RecommendedFacultySessions sessions={snapshot.recommendedFacultySessions} />
           </div>
         </section>
+
+        {/* Explainable Competency-to-Career Alignment & Sports Evidence */}
+        <CareerAlignmentSection snapshot={snapshot} />
 
         {/* 10-Stage Student Journey Timeline */}
         <StudentJourneyTimeline semesterNumber={snapshot.semesterNumber} />

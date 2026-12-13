@@ -130,7 +130,7 @@ function RoleSidebar({ roleId, mobileOpen, onCloseMobile }) {
           />
           <aside className="relative w-72 max-w-[85vw] bg-white h-full shadow-xl flex flex-col z-10">
             <div className="flex items-center justify-between px-4 py-3 border-b border-mit-border">
-              <span className="text-sm font-bold text-mit-ink">MIT-ADT ELEVATE</span>
+              <span className="text-sm font-bold text-mit-ink">STUDENTPULSE</span>
               <button
                 type="button"
                 onClick={onCloseMobile}

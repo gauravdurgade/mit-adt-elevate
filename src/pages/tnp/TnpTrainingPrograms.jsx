@@ -58,7 +58,7 @@ function TnpTrainingPrograms() {
             onChange={(e) => setDimensionFilter(e.target.value)}
             className="w-full rounded-xl border border-mit-border bg-white px-3 py-2 text-xs sm:text-sm font-medium text-mit-ink"
           >
-            <option value="ALL">All Six Competency Dimensions</option>
+            <option value="ALL">All Seven Competency Dimensions</option>
             {competencyConfig.dimensions.map((dim) => (
               <option key={dim.id} value={dim.id}>
                 {dim.name}
@@ -80,7 +80,7 @@ function TnpTrainingPrograms() {
             onChange={(e) => setSchoolFilter(e.target.value)}
             className="w-full rounded-xl border border-mit-border bg-white px-3 py-2 text-xs sm:text-sm font-medium text-mit-ink"
           >
-            <option value="ALL">All Six Confirmed Schools</option>
+            <option value="ALL">All Four Analytics Schools</option>
             {schools.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name} ({s.code})

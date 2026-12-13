@@ -40,13 +40,13 @@ function TnpStudentAnalytics() {
     null;
 
   const getStudentId = (snap) =>
-    snap.studentInfo.name.toLowerCase().replace(/\s+/g, '-');
+    snap.studentId || snap.studentInfo.name.toLowerCase().replace(/\s+/g, '-');
 
   return (
     <div className="space-y-5">
       <TnpContextBar
         title="Student Competency Analytics"
-        subtitle="Cross-School visibility into the four longitudinal student cohorts using shared competencyEngine.js calculations."
+        subtitle="Cross-School visibility into the five longitudinal student cohorts using shared competencyEngine.js calculations."
       />
 
       {/* Search & School Filters */}
@@ -70,7 +70,7 @@ function TnpStudentAnalytics() {
             aria-label="Filter T&P students by School"
             className="w-full rounded-xl border border-mit-border bg-white px-3 py-2 text-xs sm:text-sm font-medium text-mit-ink"
           >
-            <option value="ALL">All Six Confirmed Schools</option>
+            <option value="ALL">All Four Analytics Schools</option>
             {schools.map((school) => (
               <option key={school.id} value={school.id}>
                 {school.name} ({school.code})
@@ -209,7 +209,7 @@ function TnpStudentAnalytics() {
 
           <div className="grid md:grid-cols-3 gap-4 text-xs">
             <div className="rounded-xl border border-mit-border p-3.5 space-y-2">
-              <div className="font-bold text-mit-ink">Six-Dimension Breakdown</div>
+              <div className="font-bold text-mit-ink">Seven-Dimension Breakdown</div>
               {inspected.gapAnalysis.map((d) => (
                 <div key={d.dimensionId} className="flex justify-between">
                   <span className="text-mit-slate">{d.name}</span>

@@ -43,7 +43,7 @@ function InstitutionalAnalytics() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `mit-adt-elevate-illustrative-report-sem-${adminSemesterNumber}.csv`;
+    link.download = `studentpulse-illustrative-report-sem-${adminSemesterNumber}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };

@@ -62,38 +62,53 @@ function CompetenciesAndGaps() {
               </tr>
             </thead>
             <tbody className="divide-y divide-mit-border">
-              {snapshot.gapAnalysis.map((row) => (
-                <tr key={row.dimensionId}>
-                  <td className="py-3 pr-4 font-semibold text-mit-ink">{row.name}</td>
-                  <td className="py-3 px-3 font-bold mit-tabular text-mit-ink">{row.score}</td>
-                  <td className="py-3 px-3 mit-tabular text-mit-slate">{row.target}</td>
-                  <td
-                    className={`py-3 px-3 mit-tabular font-semibold ${
-                      row.deltaFromTarget < 0 ? 'text-rose-700' : 'text-emerald-700'
-                    }`}
-                  >
-                    {row.deltaFromTarget >= 0 ? `+${row.deltaFromTarget}` : row.deltaFromTarget}
-                  </td>
-                  <td className="py-3 px-3">
-                    <span className={`inline-block text-[11px] font-semibold border rounded-full px-2.5 py-0.5 ${row.level.badgeClass}`}>
-                      {row.level.label}
-                    </span>
-                  </td>
-                  <td className="py-3 pl-3">
-                    <span
-                      className={`inline-block text-[11px] font-semibold rounded-full px-2.5 py-0.5 border ${
-                        row.gapStatus === 'Priority Gap'
-                          ? 'bg-rose-50 text-rose-800 border-rose-200'
-                          : row.gapStatus === 'Developing'
-                            ? 'bg-amber-50 text-amber-800 border-amber-200'
-                            : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+              {snapshot.gapAnalysis.map((row) => {
+                const hasScore = typeof row.score === 'number';
+                return (
+                  <tr key={row.dimensionId}>
+                    <td className="py-3 pr-4 font-semibold text-mit-ink">{row.name}</td>
+                    <td className="py-3 px-3 font-bold mit-tabular text-mit-ink">
+                      {hasScore ? row.score : 'Not Assessed'}
+                    </td>
+                    <td className="py-3 px-3 mit-tabular text-mit-slate">{row.target}</td>
+                    <td
+                      className={`py-3 px-3 mit-tabular font-semibold ${
+                        !hasScore
+                          ? 'text-mit-muted'
+                          : row.deltaFromTarget < 0
+                            ? 'text-rose-700'
+                            : 'text-emerald-700'
                       }`}
                     >
-                      {row.gapStatus}
-                    </span>
-                  </td>
-                </tr>
-              ))}
+                      {!hasScore
+                        ? '—'
+                        : row.deltaFromTarget >= 0
+                          ? `+${row.deltaFromTarget}`
+                          : row.deltaFromTarget}
+                    </td>
+                    <td className="py-3 px-3">
+                      <span className={`inline-block text-[11px] font-semibold border rounded-full px-2.5 py-0.5 ${row.level.badgeClass}`}>
+                        {row.level.label}
+                      </span>
+                    </td>
+                    <td className="py-3 pl-3">
+                      <span
+                        className={`inline-block text-[11px] font-semibold rounded-full px-2.5 py-0.5 border ${
+                          row.gapStatus === 'Priority Gap'
+                            ? 'bg-rose-50 text-rose-800 border-rose-200'
+                            : row.gapStatus === 'Developing'
+                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              : row.gapStatus === 'Pending Assessment'
+                                ? 'bg-slate-100 text-slate-700 border-slate-200'
+                                : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        }`}
+                      >
+                        {row.gapStatus}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -106,7 +121,9 @@ function CompetenciesAndGaps() {
             <Sparkles className="w-4 h-4 text-emerald-700" />
             Key Strengths ({snapshot.semesterCode})
           </h3>
-          {snapshot.strengths.length > 0 ? (
+          {!snapshot.isAssessed ? (
+            <p className="text-xs text-mit-muted">Pending Assessment — strengths will be computed after evaluation.</p>
+          ) : snapshot.strengths.length > 0 ? (
             <div className="space-y-2">
               {snapshot.strengths.map((s) => (
                 <div key={s.dimensionId} className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 flex justify-between text-xs">
@@ -125,7 +142,9 @@ function CompetenciesAndGaps() {
             <AlertTriangle className="w-4 h-4 text-rose-700" />
             Priority Improvement Areas ({snapshot.semesterCode})
           </h3>
-          {snapshot.improvementAreas.length > 0 ? (
+          {!snapshot.isAssessed ? (
+            <p className="text-xs text-mit-muted">Pending Assessment — improvement areas will appear once assessed.</p>
+          ) : snapshot.improvementAreas.length > 0 ? (
             <div className="space-y-2">
               {snapshot.improvementAreas.map((area) => (
                 <div key={area.dimensionId} className="rounded-xl border border-rose-200 bg-rose-50/45 p-3 flex justify-between text-xs">

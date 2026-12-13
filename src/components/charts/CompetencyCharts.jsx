@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -16,6 +17,36 @@ import {
   YAxis,
 } from 'recharts';
 
+function useContainerWidth(ref, defaultWidth = 520) {
+  const [width, setWidth] = useState(defaultWidth);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+
+    const update = () => {
+      if (el.clientWidth > 0) {
+        setWidth(el.clientWidth);
+      }
+    };
+    update();
+
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+
+  return width;
+}
+
+function formatCategoryLabel(shortName, isCompact) {
+  if (isCompact && shortName === 'Communication') {
+    return 'Comm.';
+  }
+  return shortName;
+}
+
 export function CompetencyRadarChart({
   gapAnalysis = [],
   baselineScores = null,
@@ -23,8 +54,31 @@ export function CompetencyRadarChart({
   showBaseline = false,
   height = 290,
 }) {
+  const containerRef = useRef(null);
+  const width = useContainerWidth(containerRef, 420);
+  const isCompact = width < 380;
+
+  const hasAssessedScores =
+    gapAnalysis.length > 0 &&
+    gapAnalysis.some((item) => typeof item.score === 'number' && !Number.isNaN(item.score));
+
+  if (!hasAssessedScores) {
+    return (
+      <div
+        ref={containerRef}
+        style={{ minHeight: height }}
+        className="rounded-xl border border-dashed border-mit-border bg-mit-canvas/50 flex flex-col items-center justify-center text-center p-6"
+      >
+        <div className="text-sm font-semibold text-mit-ink">Pending Assessment</div>
+        <p className="text-xs text-mit-muted mt-1 max-w-xs">
+          Competency radar visualization will appear once an initial diagnostic or semester assessment is completed.
+        </p>
+      </div>
+    );
+  }
+
   const data = gapAnalysis.map((item) => ({
-    subject: item.shortName,
+    subject: formatCategoryLabel(item.shortName, isCompact),
     fullName: item.name,
     Current: item.score,
     Target: item.target,
@@ -32,13 +86,13 @@ export function CompetencyRadarChart({
   }));
 
   return (
-    <div style={{ width: '100%', height }}>
+    <div ref={containerRef} style={{ width: '100%', height }}>
       <ResponsiveContainer>
-        <RadarChart data={data} outerRadius="72%">
+        <RadarChart data={data} outerRadius={isCompact ? '60%' : '70%'}>
           <PolarGrid stroke="#E5E7EB" />
           <PolarAngleAxis
             dataKey="subject"
-            tick={{ fill: '#1E1B4B', fontSize: 11, fontWeight: 600 }}
+            tick={{ fill: '#1E1B4B', fontSize: isCompact ? 10 : 11, fontWeight: 600 }}
           />
           <PolarRadiusAxis
             angle={30}
@@ -74,6 +128,7 @@ export function CompetencyRadarChart({
             fillOpacity={0.26}
           />
           <Tooltip
+            labelFormatter={(_, payload) => payload?.[0]?.payload?.fullName || ''}
             contentStyle={{
               borderRadius: '0.75rem',
               border: '1px solid #E5E7EB',
@@ -88,11 +143,29 @@ export function CompetencyRadarChart({
 }
 
 export function SemesterProgressChart({ timelineSemesters = [], height = 250 }) {
-  const data = timelineSemesters.map((sem) => ({
+  const assessedSemesters = timelineSemesters.filter(
+    (sem) => typeof sem.overallScore === 'number' && !Number.isNaN(sem.overallScore)
+  );
+
+  if (assessedSemesters.length === 0) {
+    return (
+      <div
+        style={{ minHeight: height }}
+        className="rounded-xl border border-dashed border-mit-border bg-mit-canvas/50 flex flex-col items-center justify-center text-center p-6"
+      >
+        <div className="text-sm font-semibold text-mit-ink">Not Assessed Yet</div>
+        <p className="text-xs text-mit-muted mt-1 max-w-xs">
+          Semester-wise progress tracking will populate after initial and first-semester assessments are recorded.
+        </p>
+      </div>
+    );
+  }
+
+  const data = assessedSemesters.map((sem) => ({
     name: sem.semesterCode,
     Competency: sem.overallScore,
-    SGPA10x: Math.round(sem.sgpa * 10),
-    sgpaRaw: sem.sgpa,
+    SGPA10x: typeof sem.sgpa === 'number' && !Number.isNaN(sem.sgpa) ? Math.round(sem.sgpa * 10) : null,
+    sgpaRaw: typeof sem.sgpa === 'number' ? sem.sgpa : 'Pending',
   }));
 
   return (
@@ -156,21 +229,43 @@ export function BaselineVsCurrentBarChart({
   currentLabel = 'Selected Semester',
   height = 260,
 }) {
+  const containerRef = useRef(null);
+  const width = useContainerWidth(containerRef, 520);
+  const isCompact = width < 520;
+  const isVeryNarrow = width < 380;
+
   const data = gapAnalysis.map((item) => ({
-    name: item.shortName,
+    name: formatCategoryLabel(item.shortName, isCompact),
+    fullName: item.name,
     Baseline: Number(baselineScores[item.dimensionId] ?? 0),
     Current: item.score,
     Target: item.target,
   }));
 
   return (
-    <div style={{ width: '100%', height }}>
+    <div ref={containerRef} style={{ width: '100%', height }}>
       <ResponsiveContainer>
-        <BarChart data={data} margin={{ top: 10, right: 12, left: -14, bottom: 0 }}>
+        <BarChart
+          data={data}
+          margin={{
+            top: 10,
+            right: 12,
+            left: -14,
+            bottom: isVeryNarrow ? 12 : 2,
+          }}
+        >
           <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
           <XAxis
             dataKey="name"
-            tick={{ fill: '#1E1B4B', fontSize: 11, fontWeight: 600 }}
+            interval={0}
+            angle={isVeryNarrow ? -20 : 0}
+            textAnchor={isVeryNarrow ? 'end' : 'middle'}
+            height={isVeryNarrow ? 42 : 28}
+            tick={{
+              fill: '#1E1B4B',
+              fontSize: isVeryNarrow ? 10 : 11,
+              fontWeight: 600,
+            }}
             axisLine={{ stroke: '#E5E7EB' }}
             tickLine={false}
           />
@@ -181,6 +276,7 @@ export function BaselineVsCurrentBarChart({
             tickLine={false}
           />
           <Tooltip
+            labelFormatter={(_, payload) => payload?.[0]?.payload?.fullName || ''}
             contentStyle={{
               borderRadius: '0.75rem',
               border: '1px solid #E5E7EB',

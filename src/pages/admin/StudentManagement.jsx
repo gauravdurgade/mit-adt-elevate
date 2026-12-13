@@ -18,7 +18,7 @@ function StudentManagement() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [schoolFilter, setSchoolFilter] = useState('ALL');
-  const [inspectedStudentId, setInspectedStudentId] = useState('aarav-sharma');
+  const [inspectedStudentId, setInspectedStudentId] = useState('kabir-desai');
 
   const filteredSnapshots = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -47,7 +47,7 @@ function StudentManagement() {
       filteredSnapshots[0]);
 
   const getStudentIdFromSnapshot = (snap) =>
-    snap.studentInfo.name.toLowerCase().replace(/\s+/g, '-');
+    snap.studentId || snap.studentInfo.name.toLowerCase().replace(/\s+/g, '-');
 
   const activeInspected =
     filteredSnapshots.find((s) => getStudentIdFromSnapshot(s) === inspectedStudentId) ||
@@ -58,7 +58,7 @@ function StudentManagement() {
     <div className="space-y-5">
       <AdminContextBar
         title="Student Directory & Record Inspection"
-        subtitle="Search and filter the four illustrative longitudinal student records by School and semester."
+        subtitle="Search and filter the five illustrative longitudinal student records by School and semester."
       />
 
       {/* Search & School Filters */}
@@ -82,7 +82,7 @@ function StudentManagement() {
             aria-label="Filter by School"
             className="w-full rounded-xl border border-mit-border bg-white px-3 py-2 text-xs sm:text-sm font-medium text-mit-ink"
           >
-            <option value="ALL">All Six Configured Schools</option>
+            <option value="ALL">All Four Analytics Schools</option>
             {schools.map((school) => (
               <option key={school.id} value={school.id}>
                 {school.name} ({school.code})
@@ -174,7 +174,7 @@ function StudentManagement() {
           </div>
         ) : (
           <div className="rounded-xl border border-mit-border bg-mit-canvas/50 p-4 text-xs sm:text-sm text-mit-slate">
-            No detailed longitudinal student records match the current filter. (Note: Engineering Sciences and Business &amp; Management are configured university-wide Schools without detailed longitudinal case-study records in this prototype.)
+            No detailed longitudinal student records match the current filter.
           </div>
         )}
       </section>

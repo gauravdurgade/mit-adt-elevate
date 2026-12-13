@@ -1,10 +1,30 @@
+import { COLLEGE_FACULTY_SESSIONS } from '../data/mockPlatformData.js';
+
 /**
  * Shared Competency Calculation Engine
  * Used consistently by both the Student Dashboard and Longitudinal Case Studies.
  * All scores, levels, readiness tiers, and recommendations are illustrative/configurable.
  */
 
+export function hasAssessmentScores(scores) {
+  return (
+    Boolean(scores) &&
+    typeof scores === 'object' &&
+    Object.values(scores).some((val) => typeof val === 'number' && !Number.isNaN(val))
+  );
+}
+
 export function getCompetencyLevel(score, config) {
+  if (typeof score !== 'number' || Number.isNaN(score)) {
+    return {
+      id: 'pending',
+      label: 'Pending Assessment',
+      shortLabel: 'Not Assessed',
+      badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
+      isIllustrative: true,
+    };
+  }
+
   const levels = config?.proficiencyLevels || [];
   const matched =
     levels.find((lvl) => score >= lvl.minScore && score <= lvl.maxScore) ||
@@ -177,6 +197,231 @@ export function compareSnapshots(fromSnapshot, toSnapshot, config) {
  * Strictly slices student history up to `semesterNumber` so future projects/interventions
  * never leak into earlier historical views.
  */
+export const CAREER_DIRECTION_CATALOG = [
+  {
+    id: 'career-swe-cloud',
+    title: 'Software & Cloud Systems Engineering',
+    schools: ['SOC'],
+    interestTags: ['software', 'cloud', 'systems', 'dsa', 'backend'],
+    coreDimensions: ['technical', 'problemSolving', 'domainKnowledge'],
+    rationalePrefix:
+      'Supported by applied programming, data-structures problem solving, and systems architecture deliverables.',
+    advisoryNote:
+      'Exploratory technical path based on semester coursework and project evidence — not a guarantee of placement or role offer.',
+  },
+  {
+    id: 'career-applied-ai',
+    title: 'Applied AI & Data Engineering',
+    schools: ['SOC'],
+    interestTags: ['ai', 'data', 'cloud', 'software'],
+    coreDimensions: ['technical', 'problemSolving', 'domainKnowledge'],
+    rationalePrefix:
+      'Aligned with algorithmic reasoning, quantitative modeling, and software implementation milestones.',
+    advisoryNote:
+      'Exploratory technology path guided by assessed analytical and technical indicators — not a guarantee of employment.',
+  },
+  {
+    id: 'career-tech-mgmt',
+    title: 'Product & Technology Management',
+    schools: ['SOC', 'SOBM'],
+    interestTags: ['product', 'management', 'coordination', 'leadership', 'tech-mgmt'],
+    coreDimensions: ['communication', 'leadership', 'problemSolving'],
+    rationalePrefix:
+      'Driven by cross-functional team coordination, stakeholder articulation, and structured problem decomposition.',
+    advisoryNote:
+      'Recommendations reflect demonstrated leadership and communication evidence alongside domain context — not a deterministic career assignment.',
+  },
+  {
+    id: 'career-business-analysis',
+    title: 'Business Analysis & Project Coordination',
+    schools: ['SOC', 'SOBM'],
+    interestTags: ['business-analysis', 'coordination', 'management', 'strategy', 'analytics'],
+    coreDimensions: ['communication', 'problemSolving', 'leadership'],
+    rationalePrefix:
+      'Informed by requirements synthesis, team facilitation, and ability to bridge technical teams and stakeholders.',
+    advisoryNote:
+      'Exploratory career direction combining analytical evidence and student interests — not a guarantee of job placement.',
+  },
+  {
+    id: 'career-biz-strategy',
+    title: 'Corporate Strategy, Marketing & Business Development',
+    schools: ['SOBM'],
+    interestTags: ['marketing', 'strategy', 'business-dev', 'entrepreneurship', 'management'],
+    coreDimensions: ['leadership', 'communication', 'domainKnowledge'],
+    rationalePrefix:
+      'Grounded in commercial case analysis, persuasive stakeholder presentations, and team initiative.',
+    advisoryNote:
+      'Exploratory management direction derived from semester assessments and case work — not a guarantee of placement.',
+  },
+  {
+    id: 'career-hr-org',
+    title: 'People Operations, HR & Organizational Leadership',
+    schools: ['SOBM'],
+    interestTags: ['hr', 'leadership', 'teamwork', 'entrepreneurship'],
+    coreDimensions: ['communication', 'leadership', 'globalReadiness'],
+    rationalePrefix:
+      'Aligned with interpersonal communication, conflict resolution, and inclusive team collaboration evidence.',
+    advisoryNote:
+      'Exploratory leadership path supported by team and sports/co-curricular collaboration — not a guaranteed outcome.',
+  },
+  {
+    id: 'career-ux-product',
+    title: 'UI/UX & Product Design',
+    schools: ['IOD'],
+    interestTags: ['ux', 'ui', 'product-design', 'research', 'prototyping'],
+    coreDimensions: ['domainKnowledge', 'problemSolving', 'communication'],
+    rationalePrefix:
+      'Backed by user-centered design research, iterative prototyping, and design rationale storytelling.',
+    advisoryNote:
+      'Exploratory design pathway based on studio critiques and project evidence — not a guarantee of industry placement.',
+  },
+  {
+    id: 'career-creative-dir',
+    title: 'Visual Communication & Creative Direction',
+    schools: ['IOD'],
+    interestTags: ['graphic', 'creative-direction', 'visual', 'brand'],
+    coreDimensions: ['domainKnowledge', 'communication', 'leadership'],
+    rationalePrefix:
+      'Supported by visual craft, studio leadership, and brand experience systems.',
+    advisoryNote:
+      'Exploratory creative pathway guided by portfolio work and studio feedback — not a guaranteed career outcome.',
+  },
+  {
+    id: 'career-civil-services',
+    title: 'Civil Services Preparation (UPSC / MPSC) & Public Administration',
+    schools: ['SOICS', 'SOC'],
+    interestTags: ['civil-services', 'public-admin', 'policy', 'governance', 'upsc'],
+    coreDimensions: ['communication', 'domainKnowledge', 'leadership'],
+    rationalePrefix:
+      'Aligned with constitutional/policy literacy, analytical essay articulation, public-affairs debate, and sustained personal discipline.',
+    advisoryNote:
+      'Preparatory direction based on study focus and demonstrated communication/reasoning — does NOT promise or guarantee UPSC/MPSC examination selection or employment.',
+  },
+  {
+    id: 'career-public-policy',
+    title: 'Public Policy Research & Governance Analytics',
+    schools: ['SOICS', 'SOBM'],
+    interestTags: ['policy', 'governance', 'research', 'public-admin'],
+    coreDimensions: ['problemSolving', 'domainKnowledge', 'communication'],
+    rationalePrefix:
+      'Supported by policy brief synthesis, quantitative governance data evaluation, and structured argumentation.',
+    advisoryNote:
+      'Exploratory policy-research path grounded in semester evidence — not a guarantee of fellowship, admission, or employment.',
+  },
+];
+
+export function generateCareerAlignment(
+  student,
+  currentSemRecord,
+  gapAnalysis = [],
+  recommendedInterventions = [],
+  isAssessed = false
+) {
+  if (!isAssessed || !student || !currentSemRecord) {
+    return {
+      status: 'pending',
+      directions: [],
+      advisoryNote:
+        'Complete an initial diagnostic or semester assessment to generate evidence-based career alignment recommendations.',
+    };
+  }
+
+  const schoolId = student.studentInfo?.schoolId || '';
+  const interests = (student.studentInfo?.careerInterests || []).map((t) =>
+    String(t).toLowerCase()
+  );
+  const semesterNum = currentSemRecord.semesterNumber || 1;
+  const semesterPhaseLabel =
+    semesterNum <= 2
+      ? 'Early Foundation Exploration'
+      : semesterNum <= 4
+        ? 'Developing Specialization'
+        : semesterNum <= 6
+          ? 'Pre-Graduation Alignment'
+          : 'Graduation Career Readiness';
+
+  const gapMap = Object.fromEntries(gapAnalysis.map((g) => [g.dimensionId, g]));
+
+  const scoredDirections = CAREER_DIRECTION_CATALOG.filter(
+    (dir) =>
+      dir.schools.includes(schoolId) ||
+      dir.interestTags.some((tag) => interests.includes(tag))
+  ).map((dir) => {
+    const coreEntries = dir.coreDimensions.map((id) => gapMap[id]).filter(Boolean);
+    const coreMean =
+      coreEntries.length > 0
+        ? coreEntries.reduce((sum, g) => sum + (g.score ?? 0), 0) / coreEntries.length
+        : 0;
+    const interestMatches = dir.interestTags.filter((tag) =>
+      interests.includes(tag)
+    ).length;
+    const schoolMatchBonus = dir.schools.includes(schoolId) ? 10 : 0;
+    const rankScore = Math.round(coreMean + interestMatches * 8 + schoolMatchBonus);
+
+    const supportingStrengths = [...coreEntries]
+      .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+      .map((entry) => ({
+        dimensionId: entry.dimensionId,
+        name: entry.name,
+        score: entry.score,
+        level: entry.level?.shortLabel || '',
+      }));
+
+    const relevantGaps = gapAnalysis
+      .filter((g) => (g.gap ?? 0) > 0 && (dir.coreDimensions.includes(g.dimensionId) || g.gap >= 5))
+      .slice(0, 3)
+      .map((g) => ({
+        dimensionId: g.dimensionId,
+        name: g.name,
+        score: g.score,
+        target: g.target,
+        gap: g.gap,
+      }));
+
+    const matchedInterventions = recommendedInterventions
+      .filter(
+        (rec) =>
+          dir.coreDimensions.includes(rec.dimensionId) ||
+          relevantGaps.some((g) => g.dimensionId === rec.dimensionId)
+      )
+      .slice(0, 2)
+      .map((rec) => rec.title);
+
+    const suggestedNextSteps =
+      matchedInterventions.length > 0
+        ? matchedInterventions
+        : currentSemRecord.pathwayUpdate
+          ? [currentSemRecord.pathwayUpdate]
+          : ['Continue semester project deliverables and mentor reviews.'];
+
+    const evidenceContext =
+      currentSemRecord.careerEvidenceNote || currentSemRecord.assessmentSummary;
+
+    return {
+      id: dir.id,
+      title: dir.title,
+      rankScore,
+      stageContext: semesterPhaseLabel,
+      whySuggested: `${dir.rationalePrefix} ${evidenceContext}`,
+      supportingStrengths,
+      relevantGaps,
+      suggestedNextSteps,
+      advisoryNote: dir.advisoryNote,
+      isIllustrative: true,
+    };
+  });
+
+  scoredDirections.sort((a, b) => b.rankScore - a.rankScore);
+
+  return {
+    status: 'ready',
+    stageContext: semesterPhaseLabel,
+    directions: scoredDirections.slice(0, 3),
+    advisoryNote:
+      'Career alignment recommendations synthesize observed competency scores, semester evidence, and declared student interests. They do not guarantee suitability, admission, employment, or examination success.',
+  };
+}
+
 export function getHistoricalSnapshot(student, semesterNumber, config, catalog = []) {
   if (!student || !Array.isArray(student.semesters) || student.semesters.length === 0) {
     return null;
@@ -188,10 +433,32 @@ export function getHistoricalSnapshot(student, semesterNumber, config, catalog =
   const previousSemRecord =
     historicalSemesters.length > 1 ? historicalSemesters[historicalSemesters.length - 2] : null;
 
-  const overallScore = calculateWeightedScore(currentSemRecord.scores, config);
+  const isAssessed = hasAssessmentScores(currentSemRecord.scores);
+  const yearTargets = config?.yearTargets?.[currentSemRecord.academicYear] || config?.yearTargets?.[1] || {};
+
+  const overallScore = isAssessed
+    ? calculateWeightedScore(currentSemRecord.scores, config)
+    : null;
   const overallLevel = getCompetencyLevel(overallScore, config);
-  const gapAnalysis = analyzeSkillGaps(currentSemRecord.scores, currentSemRecord.academicYear, config);
-  const { strengths, improvementAreas } = identifyStrengthsAndImprovements(gapAnalysis, config);
+
+  const gapAnalysis = isAssessed
+    ? analyzeSkillGaps(currentSemRecord.scores, currentSemRecord.academicYear, config)
+    : (config?.dimensions || []).map((dim) => ({
+        dimensionId: dim.id,
+        name: dim.name,
+        shortName: dim.shortName,
+        score: null,
+        target: Number(yearTargets[dim.id] ?? 60),
+        gap: null,
+        deltaFromTarget: null,
+        gapStatus: 'Pending Assessment',
+        level: getCompetencyLevel(null, config),
+        isIllustrative: true,
+      }));
+
+  const { strengths, improvementAreas } = isAssessed
+    ? identifyStrengthsAndImprovements(gapAnalysis, config)
+    : { strengths: [], improvementAreas: [] };
 
   const cumulativeInterventions = historicalSemesters.flatMap((sem) =>
     sem.completedInterventions.map((title) => ({
@@ -209,23 +476,45 @@ export function getHistoricalSnapshot(student, semesterNumber, config, catalog =
     }))
   );
 
-  const recommendedInterventions = recommendInterventions(
-    gapAnalysis,
-    student.studentInfo.schoolId,
-    cumulativeInterventions.map((i) => i.title),
-    catalog,
-    4
-  );
+  const recommendedInterventions = isAssessed
+    ? recommendInterventions(
+        gapAnalysis,
+        student.studentInfo.schoolId,
+        cumulativeInterventions.map((i) => i.title),
+        catalog,
+        4
+      )
+    : [];
 
-  const readiness = calculateIllustrativeReadiness(
-    currentSemRecord.scores,
-    currentSemRecord.academicYear,
-    cumulativeProjectsAndAchievements.length,
-    config
+  const readiness = isAssessed
+    ? calculateIllustrativeReadiness(
+        currentSemRecord.scores,
+        currentSemRecord.academicYear,
+        cumulativeProjectsAndAchievements.length,
+        config
+      )
+    : {
+        score: null,
+        tierLabel: 'Pending Assessment',
+        isIllustrative: true,
+        note: 'Competency assessment not yet completed for this student.',
+      };
+
+  const careerAlignment = generateCareerAlignment(
+    student,
+    currentSemRecord,
+    gapAnalysis,
+    recommendedInterventions,
+    isAssessed
   );
 
   return {
     isIllustrative: true,
+    isAssessed,
+    studentId: student.id,
+    isNewRegistration: Boolean(student.isNewRegistration),
+    registrationData: student.registrationData || null,
+    freshersProfile: student.freshersProfile || null,
     pendingMentorConfirmation: Boolean(config?.pendingMentorConfirmation),
     studentInfo: student.studentInfo,
     initialBaseline: student.initialBaseline,
@@ -238,27 +527,33 @@ export function getHistoricalSnapshot(student, semesterNumber, config, catalog =
     cgpa: currentSemRecord.cgpa,
     journeyStage: currentSemRecord.journeyStage,
     scores: currentSemRecord.scores,
-    previousScores: previousSemRecord ? previousSemRecord.scores : student.initialBaseline.scores,
+    previousScores: previousSemRecord ? previousSemRecord.scores : student.initialBaseline?.scores || null,
     overallScore,
     overallLevel,
     gapAnalysis,
     strengths,
     improvementAreas,
     recommendedInterventions,
+    recommendedFacultySessions: !student.isNewRegistration ? COLLEGE_FACULTY_SESSIONS : [],
+    assessmentStatus:
+      currentSemRecord.assessmentStatus || (isAssessed ? 'Completed' : 'Not Started'),
+    submittedAt: currentSemRecord.submittedAt || null,
     semesterInterventions: currentSemRecord.completedInterventions,
     cumulativeInterventions,
     semesterProjectsAndAchievements: currentSemRecord.projectsAndAchievements,
     cumulativeProjectsAndAchievements,
     assessmentSummary: currentSemRecord.assessmentSummary,
     pathwayUpdate: currentSemRecord.pathwayUpdate,
+    sportsEvidence: currentSemRecord.sportsEvidence || null,
     readiness,
+    careerAlignment,
     timelineSemesters: historicalSemesters.map((s) => ({
       semesterNumber: s.semesterNumber,
       semesterCode: s.semesterCode,
       academicYear: s.academicYear,
       sgpa: s.sgpa,
       cgpa: s.cgpa,
-      overallScore: calculateWeightedScore(s.scores, config),
+      overallScore: hasAssessmentScores(s.scores) ? calculateWeightedScore(s.scores, config) : null,
       scores: s.scores,
     })),
     isFinalProfileAvailable: clampedSem === 8,
@@ -386,7 +681,10 @@ export function computeInstitutionalSummary(
     const schoolReadiness = Math.round(
       schoolSnapshots.reduce((acc, s) => acc + s.readiness.score, 0) / schoolSnapshots.length
     );
-    const topGap = schoolSnapshots[0]?.improvementAreas?.[0] || null;
+    const allSchoolGaps = schoolSnapshots
+      .flatMap((s) => s.improvementAreas || [])
+      .sort((a, b) => (b.gap ?? 0) - (a.gap ?? 0));
+    const topGap = allSchoolGaps[0] || null;
 
     return {
       ...school,

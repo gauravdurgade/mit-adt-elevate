@@ -94,12 +94,19 @@ function AssessmentManagement() {
             {competencyConfig.dimensions.map((dim) => (
               <div
                 key={dim.id}
-                className="rounded-xl border border-mit-border bg-mit-canvas/40 px-3 py-2 flex items-center justify-between text-xs"
+                className="rounded-xl border border-mit-border bg-mit-canvas/40 px-3 py-2 text-xs space-y-1"
               >
-                <span className="font-semibold text-mit-ink">{dim.name}</span>
-                <span className="font-bold text-blue-800 mit-tabular">
-                  {Math.round(dim.weight * 100)}%
-                </span>
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-mit-ink">{dim.name}</span>
+                  <span className="font-bold text-blue-800 mit-tabular">
+                    {Math.round(dim.weight * 100)}%
+                  </span>
+                </div>
+                {Array.isArray(dim.rubricBands) && dim.rubricBands.length > 0 && (
+                  <div className="text-[11px] text-mit-muted leading-snug pt-0.5">
+                    {dim.rubricBands.map((b) => b.tier).join(' · ')}
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -144,7 +151,7 @@ function AssessmentManagement() {
             aria-label="Filter assessment participation by School"
             className="rounded-xl border border-mit-border bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-mit-ink"
           >
-            <option value="ALL">All Six Schools</option>
+            <option value="ALL">All Four Schools</option>
             {schools.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name} ({s.code})

@@ -76,7 +76,7 @@ function TnpReports() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `mit-adt-elevate-tnp-${activeTab}-sem-${tnpSemesterNumber}.csv`;
+    link.download = `studentpulse-tnp-${activeTab}-sem-${tnpSemesterNumber}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -117,7 +117,7 @@ function TnpReports() {
               aria-label="Filter report by School"
               className="rounded-xl border border-mit-border bg-white px-3 py-1.5 text-xs font-medium text-mit-ink"
             >
-              <option value="ALL">All Six Schools</option>
+              <option value="ALL">All Four Schools</option>
               {schools.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name} ({s.code})

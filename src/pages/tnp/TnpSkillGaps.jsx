@@ -62,7 +62,7 @@ function TnpSkillGaps() {
           </div>
         ) : (
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs sm:text-sm text-emerald-900">
-            All four illustrative cohorts meet or exceed Year {academicYear} targets at Sem {ROMAN_SEM[tnpSemesterNumber]}. Select an earlier semester (e.g., Sem II or Sem IV) to inspect active remediation demand.
+            All five illustrative cohorts meet or exceed Year {academicYear} targets at Sem {ROMAN_SEM[tnpSemesterNumber]}. Select an earlier semester (e.g., Sem II or Sem IV) to inspect active remediation demand.
           </div>
         )}
       </section>
@@ -130,13 +130,13 @@ function TnpSkillGaps() {
         </div>
       </section>
 
-      {/* School-wise Training Requirements (All 6 Schools) */}
+      {/* School-wise Training Requirements (All 4 Analytics Schools) */}
       <section className="mit-card p-5 space-y-3">
         <h2 className="text-base font-bold text-mit-ink flex items-center gap-2">
           <Building2 className="w-4 h-4 text-emerald-700" />
-          School-wise Training Requirements (Six Configured Schools)
+          School-wise Training Requirements (Four Analytics Schools)
         </h2>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {tnpSummary.schoolSummaries.map((school) => (
             <div
               key={school.id}

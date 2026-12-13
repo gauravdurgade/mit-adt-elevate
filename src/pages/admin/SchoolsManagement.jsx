@@ -10,29 +10,36 @@ const ROMAN_SEM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 function SchoolsManagement() {
   const { adminSemesterNumber, institutionalSummary } = useEcosystem();
   const [selectedSchoolId, setSelectedSchoolId] = useState('SOC');
+  const [selectedSchoolStudentIdx, setSelectedSchoolStudentIdx] = useState(0);
 
   const selectedSchool =
     institutionalSummary.schoolSummaries.find((s) => s.id === selectedSchoolId) ||
     institutionalSummary.schoolSummaries[0];
 
-  const primarySnapshot = selectedSchool?.snapshots?.[0] || null;
+  const schoolSnapshots = selectedSchool?.snapshots || [];
+  const safeStudentIdx =
+    selectedSchoolStudentIdx < schoolSnapshots.length ? selectedSchoolStudentIdx : 0;
+  const primarySnapshot = schoolSnapshots[safeStudentIdx] || null;
 
   return (
     <div className="space-y-5">
       <AdminContextBar
-        title="Schools Management (Six Confirmed MIT-ADT Schools)"
+        title="Schools Management (Four Analytics & Case-Study Schools)"
         subtitle="Inspect demo student counts, competency averages, skill gaps, semester progression, and training catalog per School."
       />
 
-      {/* 6 Confirmed Schools Selector Grid */}
-      <section className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+      {/* 4 Configured Analytics Schools Selector Grid */}
+      <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {institutionalSummary.schoolSummaries.map((school) => {
           const isSelected = school.id === selectedSchool.id;
           return (
             <button
               key={school.id}
               type="button"
-              onClick={() => setSelectedSchoolId(school.id)}
+              onClick={() => {
+                setSelectedSchoolId(school.id);
+                setSelectedSchoolStudentIdx(0);
+              }}
               className={`text-left rounded-2xl border p-4 transition-colors cursor-pointer ${
                 isSelected
                   ? 'bg-blue-50/70 border-blue-700 shadow-xs'
@@ -81,15 +88,37 @@ function SchoolsManagement() {
             </p>
           </div>
 
-          {selectedSchool.caseStudyStudentId && (
+          {primarySnapshot?.studentId && (
             <Link
-              to={`/case-studies/${selectedSchool.caseStudyStudentId}?sem=${adminSemesterNumber}`}
+              to={`/case-studies/${primarySnapshot.studentId}?sem=${adminSemesterNumber}`}
               className="rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-3.5 py-2 transition-colors"
             >
               Open Longitudinal Case Study →
             </Link>
           )}
         </div>
+
+        {schoolSnapshots.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-mit-border bg-mit-canvas/60 p-2.5 text-xs">
+            <span className="font-semibold text-mit-muted px-1">
+              Cohorts in {selectedSchool.shortName} ({schoolSnapshots.length}):
+            </span>
+            {schoolSnapshots.map((snap, idx) => (
+              <button
+                key={snap.studentId || snap.studentInfo.enrollmentNo}
+                type="button"
+                onClick={() => setSelectedSchoolStudentIdx(idx)}
+                className={`rounded-lg px-2.5 py-1 font-semibold transition-colors cursor-pointer ${
+                  idx === safeStudentIdx
+                    ? 'bg-blue-700 text-white'
+                    : 'bg-white border border-mit-border text-mit-ink hover:bg-slate-50'
+                }`}
+              >
+                {snap.studentInfo.name}
+              </button>
+            ))}
+          </div>
+        )}
 
         {primarySnapshot ? (
           <div className="grid lg:grid-cols-12 gap-5">
@@ -139,8 +168,8 @@ function SchoolsManagement() {
           </div>
         ) : (
           <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs sm:text-sm text-amber-950">
-            <strong>Configured University School (No Detailed Longitudinal Student Record in Prototype):</strong>{' '}
-            Per project scope, detailed 8-semester case studies are currently limited to Computing, Civil Engineering, Biotechnology, and Design. No fabricated enrolment numbers are invented here.
+            <strong>Configured School (No Longitudinal Record Loaded):</strong>{' '}
+            No fabricated enrolment numbers are invented here.
           </div>
         )}
 

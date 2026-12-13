@@ -1,5 +1,5 @@
 /**
- * Configurable Competency Framework Defaults
+ * Configurable Seven-Dimension Competency Framework Defaults
  * NOTE: All dimensions, proficiency levels, weights, and thresholds are illustrative
  * demo defaults and remain configurable pending formal confirmation from the project mentor.
  */
@@ -7,50 +7,63 @@ export const DEFAULT_COMPETENCY_CONFIG = {
   isIllustrative: true,
   pendingMentorConfirmation: true,
   policyNotice:
-    'Configurable illustrative defaults — competency dimensions, levels, weights, and thresholds await project mentor confirmation.',
+    'Configurable illustrative defaults — seven competency dimensions, levels, weights, and thresholds await project mentor confirmation.',
 
   dimensions: [
     {
       id: 'technical',
-      name: 'Technical Skills',
+      name: 'Technical',
       shortName: 'Technical',
       description: 'Applied tooling, engineering/studio execution, and digital proficiency.',
-      weight: 0.22,
+      weight: 0.2,
     },
     {
       id: 'communication',
       name: 'Communication',
       shortName: 'Communication',
       description: 'Structured written, verbal, presentation, and stakeholder articulation.',
-      weight: 0.16,
+      weight: 0.15,
     },
     {
       id: 'problemSolving',
       name: 'Problem Solving',
       shortName: 'Problem Solving',
-      description: 'Analytical reasoning, debugging, experimental design, and structured synthesis.',
-      weight: 0.2,
+      description: 'Analytical reasoning, debugging, design thinking, and structured synthesis.',
+      weight: 0.18,
     },
     {
       id: 'leadership',
       name: 'Leadership',
       shortName: 'Leadership',
       description: 'Team ownership, initiative, peer mentoring, and conflict resolution.',
-      weight: 0.14,
+      weight: 0.13,
     },
     {
       id: 'domainKnowledge',
       name: 'Domain Knowledge',
       shortName: 'Domain',
       description: 'Core disciplinary concepts, standards, and applied subject depth.',
-      weight: 0.18,
+      weight: 0.16,
     },
     {
       id: 'globalReadiness',
       name: 'Global Readiness',
       shortName: 'Global',
       description: 'Industry standards, cross-cultural fluency, ethics, and adaptability.',
-      weight: 0.1,
+      weight: 0.09,
+    },
+    {
+      id: 'sports',
+      name: 'Sports',
+      shortName: 'Sports',
+      description:
+        'Sports participation, teamwork & sportsmanship, training discipline, and competitive representation.',
+      weight: 0.09,
+      rubricBands: [
+        { tier: 'Participation & Discipline', criteria: 'Regular physical training attendance and inter-house engagement.' },
+        { tier: 'Demonstrated Skill & Teamwork', criteria: 'Consistent tactical play, sportsmanship, and squad coordination.' },
+        { tier: 'Competitive Achievement & Representation', criteria: 'University, inter-collegiate, or external tournament representation and medals/citations.' },
+      ],
     },
   ],
 
@@ -98,6 +111,7 @@ export const DEFAULT_COMPETENCY_CONFIG = {
       leadership: 55,
       domainKnowledge: 60,
       globalReadiness: 55,
+      sports: 55,
     },
     2: {
       technical: 68,
@@ -106,6 +120,7 @@ export const DEFAULT_COMPETENCY_CONFIG = {
       leadership: 64,
       domainKnowledge: 68,
       globalReadiness: 62,
+      sports: 62,
     },
     3: {
       technical: 76,
@@ -114,6 +129,7 @@ export const DEFAULT_COMPETENCY_CONFIG = {
       leadership: 72,
       domainKnowledge: 76,
       globalReadiness: 70,
+      sports: 68,
     },
     4: {
       technical: 82,
@@ -122,13 +138,14 @@ export const DEFAULT_COMPETENCY_CONFIG = {
       leadership: 78,
       domainKnowledge: 82,
       globalReadiness: 76,
+      sports: 72,
     },
   },
 
   rules: {
-    priorityGapThreshold: 5, // Gap >= 5 points below year target triggers priority improvement flag
-    strengthMinScore: 72, // Score >= 72 and meeting/near target counts as strength
-    readinessReadyThreshold: 75, // Illustrative placement readiness threshold
+    priorityGapThreshold: 5,
+    strengthMinScore: 72,
+    readinessReadyThreshold: 75,
     readinessDevelopingThreshold: 60,
   },
 };

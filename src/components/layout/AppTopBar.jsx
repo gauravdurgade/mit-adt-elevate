@@ -69,7 +69,7 @@ function AppTopBar({ onOpenMobileMenu, showMenuToggle = true }) {
               onClick={() => setRoleMenuOpen((prev) => !prev)}
               aria-expanded={roleMenuOpen}
               aria-haspopup="menu"
-              className="inline-flex items-center gap-2 bg-white text-mit-ink hover:bg-mit-violet-50 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 sm:gap-2 bg-white text-mit-ink hover:bg-mit-violet-50 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer"
             >
               <span className="w-2 h-2 rounded-full bg-mit-violet-600 shrink-0" />
               <span className="sm:hidden">{activeRoleMeta.shortLabel}</span>

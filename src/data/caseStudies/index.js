@@ -1,13 +1,15 @@
-import { aaravSharma } from './aaravSharma.js';
-import { rohanPatil } from './rohanPatil.js';
-import { ananyaDeshmukh } from './ananyaDeshmukh.js';
-import { meeraKulkarni } from './meeraKulkarni.js';
+import { kabirDesai } from './kabirDesai.js';
+import { ishaanVerma } from './ishaanVerma.js';
+import { nidhiPatwardhan } from './nidhiPatwardhan.js';
+import { taraNair } from './taraNair.js';
+import { pranavDeshpande } from './pranavDeshpande.js';
 
 export const CASE_STUDY_STUDENTS = [
-  aaravSharma,
-  rohanPatil,
-  ananyaDeshmukh,
-  meeraKulkarni,
+  kabirDesai,
+  ishaanVerma,
+  nidhiPatwardhan,
+  taraNair,
+  pranavDeshpande,
 ];
 
 export const CASE_STUDY_BY_ID = Object.fromEntries(

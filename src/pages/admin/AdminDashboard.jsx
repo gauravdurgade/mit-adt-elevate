@@ -58,7 +58,7 @@ function AdminDashboard() {
             {institutionalSummary.configuredSchoolsCount}
           </div>
           <div className="mt-1 text-[11px] text-mit-slate">
-            4 with case studies · 2 framework-ready
+            All {institutionalSummary.configuredSchoolsCount} analytics Schools covered
           </div>
         </div>
 
@@ -101,14 +101,14 @@ function AdminDashboard() {
                 School-wise Competency Comparison (Sem {ROMAN_SEM[adminSemesterNumber]})
               </h2>
               <p className="text-xs text-mit-muted">
-                Illustrative cohort averages across the 4 Schools with longitudinal records
+                Illustrative cohort averages across the {institutionalSummary.configuredSchoolsCount} analytics Schools
               </p>
             </div>
             <Link
               to="/admin/schools"
               className="text-xs font-semibold text-blue-700 hover:underline"
             >
-              All 6 Schools →
+              All {institutionalSummary.configuredSchoolsCount} Schools →
             </Link>
           </div>
           <SchoolComparisonBarChart
@@ -118,7 +118,7 @@ function AdminDashboard() {
         </div>
 
         <div className="lg:col-span-5 min-w-0 mit-card p-5 space-y-3">
-          <h2 className="text-base font-bold text-mit-ink">Six-School Configuration Status</h2>
+          <h2 className="text-base font-bold text-mit-ink">Four-School Analytics Status</h2>
           <div className="space-y-2">
             {institutionalSummary.schoolSummaries.map((school) => (
               <div

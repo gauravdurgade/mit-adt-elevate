@@ -13,12 +13,17 @@ const ROMAN_SEM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 function StudentContextBar({ title, subtitle }) {
   const {
     students,
+    registeredStudents,
+    activeStudent,
     activeStudentId,
     activeSemesterNumber,
     setActiveStudentId,
     setActiveSemesterNumber,
     resetAllDemoData,
   } = useEcosystem();
+
+  const maxSemesters = activeStudent?.semesters?.length || 1;
+  const effectiveSemester = Math.min(activeSemesterNumber, maxSemesters);
 
   return (
     <section className="mit-card p-4 sm:p-5 space-y-4">
@@ -44,14 +49,14 @@ function StudentContextBar({ title, subtitle }) {
         </button>
       </div>
 
-      {/* Controls: Demo Student Selector + Historical Semester Selector */}
+      {/* Controls: Student Selector + Historical Semester Selector */}
       <div className="grid lg:grid-cols-12 gap-3 pt-2 border-t border-mit-border items-center">
         <div className="lg:col-span-5">
           <label
             htmlFor="demo-student-select"
             className="block text-[11px] font-semibold uppercase tracking-wider text-mit-muted mb-1"
           >
-            Demo Student Profile
+            Student Profile
           </label>
           <div className="relative flex items-center">
             <UserCheck className="w-4 h-4 text-mit-violet-600 absolute left-3 pointer-events-none" />
@@ -61,11 +66,22 @@ function StudentContextBar({ title, subtitle }) {
               onChange={(e) => setActiveStudentId(e.target.value)}
               className="w-full rounded-xl border border-mit-border bg-white pl-9 pr-3 py-2 text-xs sm:text-sm font-semibold text-mit-ink focus:outline-none focus:ring-2 focus:ring-mit-violet-500/30 focus:border-mit-violet-600 cursor-pointer"
             >
-              {students.map((student) => (
-                <option key={student.id} value={student.id}>
-                  {student.studentInfo.name} — {student.studentInfo.schoolName}
-                </option>
-              ))}
+              {registeredStudents.length > 0 && (
+                <optgroup label="New Student Registrations (Local Session)">
+                  {registeredStudents.map((student) => (
+                    <option key={student.id} value={student.id}>
+                      {student.studentInfo.name} ({student.studentInfo.enrollmentNo}) — New Fresher
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              <optgroup label="Longitudinal Case Studies (Demo)">
+                {students.map((student) => (
+                  <option key={student.id} value={student.id}>
+                    {student.studentInfo.name} — {student.studentInfo.schoolName}
+                  </option>
+                ))}
+              </optgroup>
             </select>
           </div>
         </div>
@@ -82,16 +98,21 @@ function StudentContextBar({ title, subtitle }) {
               >
                 <span className="text-[10px] font-bold text-mit-muted px-1.5">{group.label}</span>
                 {group.sems.map((semNum) => {
-                  const isActive = activeSemesterNumber === semNum;
+                  const isAvailable = semNum <= maxSemesters;
+                  const isActive = effectiveSemester === semNum;
                   return (
                     <button
                       key={semNum}
                       type="button"
+                      disabled={!isAvailable}
+                      title={!isAvailable ? 'Available after semester progression' : undefined}
                       onClick={() => setActiveSemesterNumber(semNum)}
-                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-mit-violet-600 text-white shadow-xs'
-                          : 'text-mit-slate hover:bg-white hover:text-mit-ink'
+                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
+                        !isAvailable
+                          ? 'text-mit-muted/50 cursor-not-allowed'
+                          : isActive
+                            ? 'bg-mit-violet-600 text-white shadow-xs cursor-pointer'
+                            : 'text-mit-slate hover:bg-white hover:text-mit-ink cursor-pointer'
                       }`}
                     >
                       Sem {ROMAN_SEM[semNum]}

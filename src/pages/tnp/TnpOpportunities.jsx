@@ -15,7 +15,7 @@ function TnpOpportunities() {
 
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [schoolFilter, setSchoolFilter] = useState('ALL');
-  const [selectedStudentId, setSelectedStudentId] = useState('aarav-sharma');
+  const [selectedStudentId, setSelectedStudentId] = useState('kabir-desai');
 
   const selectedSnapshot = useMemo(() => {
     const targetName =
@@ -87,6 +87,7 @@ function TnpOpportunities() {
             <option value="ALL">All Types (Internships &amp; Pathways)</option>
             <option value="Internship">Internship (Demo)</option>
             <option value="Career Pathway">Career Pathway (Demo)</option>
+            <option value="Fellowship">Fellowship Pathway (Demo)</option>
           </select>
         </div>
 
@@ -103,7 +104,7 @@ function TnpOpportunities() {
             onChange={(e) => setSchoolFilter(e.target.value)}
             className="w-full rounded-xl border border-mit-border bg-white px-3 py-2 text-xs sm:text-sm font-medium text-mit-ink"
           >
-            <option value="ALL">All Six Schools</option>
+            <option value="ALL">All Four Schools</option>
             {schools.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name} ({s.code})

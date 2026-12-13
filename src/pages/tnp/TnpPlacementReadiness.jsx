@@ -18,7 +18,7 @@ function TnpPlacementReadiness() {
     competencyConfig,
     pathwayCatalog,
   } = useEcosystem();
-  const [selectedStudentId, setSelectedStudentId] = useState('aarav-sharma');
+  const [selectedStudentId, setSelectedStudentId] = useState('kabir-desai');
 
   const selectedStudentObj = useMemo(
     () => students.find((s) => s.id === selectedStudentId) || students[0],
@@ -78,7 +78,7 @@ function TnpPlacementReadiness() {
           </h2>
           <div className="space-y-2">
             {tnpSummary.snapshots.map((snap) => {
-              const sid = snap.studentInfo.name.toLowerCase().replace(/\s+/g, '-');
+              const sid = snap.studentId || snap.studentInfo.name.toLowerCase().replace(/\s+/g, '-');
               const isSelected = selectedSnapshot?.studentInfo.name === snap.studentInfo.name;
               return (
                 <button

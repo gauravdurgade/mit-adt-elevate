@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import DemoDataBanner from '../common/DemoDataBanner';
 import AppTopBar from './AppTopBar';
 import RoleSidebar from './RoleSidebar';
 import { useRoleAuth } from '../../context/RoleAuthContext';
@@ -19,7 +18,6 @@ function PortalShell({ roleId }) {
   return (
     <div className="min-h-screen bg-mit-canvas flex flex-col">
       <AppTopBar onOpenMobileMenu={() => setMobileMenuOpen(true)} showMenuToggle />
-      <DemoDataBanner compact />
 
       <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 flex-1 flex gap-6 items-start">
         <RoleSidebar
