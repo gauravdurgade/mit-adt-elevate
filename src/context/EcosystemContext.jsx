@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_COMPETENCY_CONFIG } from '../config/competencyConfig';
 import {
   generateUniqueRegistrationIds,
@@ -14,6 +14,18 @@ import {
   TNP_OPPORTUNITIES,
   TNP_TRAINING_PROGRAMS,
 } from '../data/mockPlatformData';
+import {
+  adaptApiCompetenciesToConfig,
+  adaptApiSchoolsToAnalytics,
+  adaptApiStudentDetail,
+} from '../utils/apiAdapters';
+import {
+  fetchBackendHealth,
+  fetchCompetencies,
+  fetchSchools,
+  fetchStudentDetail,
+  fetchStudents,
+} from '../utils/apiClient';
 import {
   analyzeSkillGaps,
   calculateWeightedScore,
@@ -58,6 +70,20 @@ function readStoredJson(key, fallback) {
 }
 
 export function EcosystemProvider({ children }) {
+  // Track whether the user has an explicit browser-local Admin config override
+  const hasStoredConfigOverrideRef = useRef(false);
+  const dbCompetencyConfigRef = useRef(null);
+  const [hasCustomConfigOverride, setHasCustomConfigOverride] = useState(() => {
+    const stored = readStoredJson(CONFIG_STORAGE_KEY, null);
+    const validOverride =
+      Boolean(stored) &&
+      Array.isArray(stored?.dimensions) &&
+      stored.dimensions.some((d) => d.id === 'sports') &&
+      stored.dimensions.length === DEFAULT_COMPETENCY_CONFIG.dimensions.length;
+    hasStoredConfigOverrideRef.current = validOverride;
+    return validOverride;
+  });
+
   // Note: LocalStorage state is browser/device-specific and does not sync across devices.
   // Fresh devices (including deployed Vercel instances) always boot cleanly from bundled defaults.
   const [competencyConfig, setCompetencyConfig] = useState(() => {
@@ -67,6 +93,29 @@ export function EcosystemProvider({ children }) {
       stored.dimensions.some((d) => d.id === 'sports') &&
       stored.dimensions.length === DEFAULT_COMPETENCY_CONFIG.dimensions.length;
     return hasSportsDim ? stored : DEFAULT_COMPETENCY_CONFIG;
+  });
+
+  // Live Neon API state for Student, Admin, T&P, and Case Studies with explicit fallback tracking
+  const [apiSchools, setApiSchools] = useState(null);
+  const [apiStudentDirectory, setApiStudentDirectory] = useState(null);
+  const [dbStudentDetailsById, setDbStudentDetailsById] = useState({});
+  const dbStudentDetailsRef = useRef({});
+  const pendingDetailPromisesRef = useRef(new Map());
+  const [dataSourceStatus, setDataSourceStatus] = useState({
+    mode: 'loading',
+    healthConnected: false,
+    schoolsSource: 'mock-fallback',
+    competenciesSource: 'mock-fallback',
+    activeStudentSource: 'mock-fallback',
+    cohortsSource: 'mock-fallback',
+    hydratedCohortCount: 0,
+    expectedCohortCount: CASE_STUDY_STUDENTS.length,
+    failedCohortIds: [],
+    isLoadingBootstrap: true,
+    isLoadingActiveStudent: false,
+    isHydratingCohorts: false,
+    lastError: null,
+    lastSyncedAt: null,
   });
 
   const [students, setStudents] = useState(() => {
@@ -108,31 +157,198 @@ export function EcosystemProvider({ children }) {
     return hasCurrentCohortEntries ? stored : DEFAULT_TNP_ENROLLMENTS;
   });
 
-  const institutionalSummary = useMemo(
-    () =>
-      computeInstitutionalSummary(
-        students,
-        CONFIRMED_SCHOOLS,
-        adminSemesterNumber,
-        competencyConfig,
-        PATHWAY_CATALOG
-      ),
-    [students, adminSemesterNumber, competencyConfig]
-  );
+  const getOrFetchCohortDetail = (studentId) => {
+    const cached = dbStudentDetailsRef.current[studentId];
+    if (cached) {
+      return Promise.resolve({ status: 'cached', student: cached });
+    }
 
-  const tnpSummary = useMemo(
-    () =>
-      computeTnpSummary(
-        students,
-        CONFIRMED_SCHOOLS,
-        tnpSemesterNumber,
-        competencyConfig,
-        PATHWAY_CATALOG,
-        TNP_TRAINING_PROGRAMS,
-        tnpProgramEnrollments
-      ),
-    [students, tnpSemesterNumber, competencyConfig, tnpProgramEnrollments]
-  );
+    const existingPromise = pendingDetailPromisesRef.current.get(studentId);
+    if (existingPromise) {
+      return existingPromise;
+    }
+
+    const promise = fetchStudentDetail(studentId)
+      .then((res) => {
+        const adapted = adaptApiStudentDetail(res?.data);
+        const isCompleteCohort =
+          Boolean(adapted) &&
+          Array.isArray(adapted.semesters) &&
+          adapted.semesters.length === 8 &&
+          adapted.semesters.every(
+            (s) => s.scores && Object.keys(s.scores).length === 7
+          );
+
+        if (!isCompleteCohort) {
+          throw new Error(`Incomplete semester/dimension record for "${studentId}".`);
+        }
+
+        dbStudentDetailsRef.current = {
+          ...dbStudentDetailsRef.current,
+          [studentId]: adapted,
+        };
+        setDbStudentDetailsById((prev) => ({
+          ...prev,
+          [studentId]: adapted,
+        }));
+        return { status: 'fetched', student: adapted };
+      })
+      .finally(() => {
+        pendingDetailPromisesRef.current.delete(studentId);
+      });
+
+    pendingDetailPromisesRef.current.set(studentId, promise);
+    return promise;
+  };
+
+  // Slice 1 + Slice 2A Bootstrap: load health, schools, competencies, directory, and hydrate all 5 cohorts
+  useEffect(() => {
+    const controller = new AbortController();
+    let cancelled = false;
+
+    async function bootstrapFromBackend() {
+      try {
+        const [healthRes, schoolsRes, competenciesRes, studentsRes] = await Promise.all([
+          fetchBackendHealth({ signal: controller.signal }),
+          fetchSchools({ analytics: true }, { signal: controller.signal }),
+          fetchCompetencies({ signal: controller.signal }),
+          fetchStudents({ caseStudy: true }, { signal: controller.signal }),
+        ]);
+
+        if (cancelled) return;
+
+        const dbConnected = Boolean(healthRes?.data?.database?.connected);
+        const adaptedSchools = adaptApiSchoolsToAnalytics(
+          schoolsRes?.data,
+          ANALYTICS_SCHOOLS
+        );
+        const hasLiveSchools =
+          Array.isArray(schoolsRes?.data) && schoolsRes.data.length > 0;
+        const hasLiveCompetencies =
+          Array.isArray(competenciesRes?.data) && competenciesRes.data.length > 0;
+
+        if (hasLiveSchools) {
+          setApiSchools(adaptedSchools);
+        }
+
+        if (hasLiveCompetencies) {
+          const adaptedConfig = adaptApiCompetenciesToConfig(
+            competenciesRes.data,
+            DEFAULT_COMPETENCY_CONFIG
+          );
+          dbCompetencyConfigRef.current = adaptedConfig;
+          if (!hasStoredConfigOverrideRef.current) {
+            setCompetencyConfig(adaptedConfig);
+          }
+        }
+
+        const directoryList =
+          Array.isArray(studentsRes?.data) && studentsRes.data.length > 0
+            ? studentsRes.data
+            : null;
+        if (directoryList) {
+          setApiStudentDirectory(directoryList);
+        }
+
+        const cohortIds = (directoryList || CASE_STUDY_STUDENTS).map((s) => s.id);
+        const schoolsSource = hasLiveSchools ? 'neon' : 'mock-fallback';
+        const competenciesSource = hasLiveCompetencies
+          ? hasStoredConfigOverrideRef.current
+            ? 'local-override'
+            : 'neon'
+          : 'mock-fallback';
+
+        setDataSourceStatus((prev) => ({
+          ...prev,
+          mode: dbConnected ? 'partial-neon' : 'mock-fallback',
+          healthConnected: dbConnected,
+          schoolsSource,
+          competenciesSource,
+          expectedCohortCount: cohortIds.length,
+          isLoadingBootstrap: false,
+          isHydratingCohorts: true,
+          lastError: null,
+          lastSyncedAt: new Date().toISOString(),
+        }));
+
+        // Safely hydrate all 5 case-study cohorts without crashing if an individual detail call fails
+        const settled = await Promise.allSettled(
+          cohortIds.map((id) => getOrFetchCohortDetail(id))
+        );
+
+        if (cancelled) return;
+
+        const failedCohortIds = [];
+        let hydratedCount = 0;
+        settled.forEach((result, idx) => {
+          if (result.status === 'fulfilled' && result.value?.student) {
+            hydratedCount += 1;
+          } else {
+            failedCohortIds.push(cohortIds[idx]);
+          }
+        });
+
+        const cohortsSource =
+          hydratedCount === cohortIds.length && cohortIds.length > 0
+            ? 'neon'
+            : hydratedCount > 0
+              ? 'partial-neon'
+              : 'mock-fallback';
+
+        const overallMode =
+          dbConnected &&
+          schoolsSource === 'neon' &&
+          cohortsSource === 'neon' &&
+          (competenciesSource === 'neon' || competenciesSource === 'local-override')
+            ? 'neon'
+            : hasLiveSchools || hasLiveCompetencies || hydratedCount > 0
+              ? 'partial-neon'
+              : 'mock-fallback';
+
+        setDataSourceStatus((prev) => ({
+          ...prev,
+          mode: overallMode,
+          cohortsSource,
+          hydratedCohortCount: hydratedCount,
+          expectedCohortCount: cohortIds.length,
+          failedCohortIds,
+          isHydratingCohorts: false,
+          lastError:
+            failedCohortIds.length > 0
+              ? `Partial cohort fallback active for: ${failedCohortIds.join(', ')}`
+              : null,
+          lastSyncedAt: new Date().toISOString(),
+        }));
+      } catch (err) {
+        if (cancelled || err?.name === 'AbortError') return;
+        setDataSourceStatus((prev) => ({
+          ...prev,
+          mode: 'mock-fallback',
+          healthConnected: false,
+          schoolsSource: 'mock-fallback',
+          competenciesSource: hasStoredConfigOverrideRef.current
+            ? 'local-override'
+            : 'mock-fallback',
+          cohortsSource: 'mock-fallback',
+          hydratedCohortCount: 0,
+          isLoadingBootstrap: false,
+          isHydratingCohorts: false,
+          lastError: err?.message || 'Backend unavailable; using local mock fallback.',
+        }));
+      }
+    }
+
+    bootstrapFromBackend();
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    dbStudentDetailsRef.current = dbStudentDetailsById;
+  }, [dbStudentDetailsById]);
 
   useEffect(() => {
     try {
@@ -143,12 +359,13 @@ export function EcosystemProvider({ children }) {
   }, [tnpProgramEnrollments]);
 
   useEffect(() => {
+    if (!hasCustomConfigOverride) return;
     try {
       localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(competencyConfig));
     } catch {
       // Ignore storage write errors
     }
-  }, [competencyConfig]);
+  }, [competencyConfig, hasCustomConfigOverride]);
 
   useEffect(() => {
     try {
@@ -174,30 +391,154 @@ export function EcosystemProvider({ children }) {
     }
   }, [registeredStudents]);
 
+  const effectiveSchools = apiSchools || ANALYTICS_SCHOOLS || CONFIRMED_SCHOOLS;
+
+  const activeRegisteredStudent = useMemo(
+    () => registeredStudents.find((s) => s.id === studentUiState.activeStudentId) || null,
+    [registeredStudents, studentUiState.activeStudentId]
+  );
+
+  const targetStudentId =
+    activeRegisteredStudent?.id ||
+    (students.some((s) => s.id === studentUiState.activeStudentId)
+      ? studentUiState.activeStudentId
+      : students[0]?.id);
+
+  // Fetch active case-study student detail from Neon (reusing shared cohort cache & in-flight promise dedup)
+  useEffect(() => {
+    if (!targetStudentId || activeRegisteredStudent) {
+      setDataSourceStatus((prev) => ({
+        ...prev,
+        isLoadingActiveStudent: false,
+        activeStudentSource: activeRegisteredStudent ? 'local-registration' : prev.activeStudentSource,
+      }));
+      return undefined;
+    }
+
+    if (dbStudentDetailsRef.current[targetStudentId]) {
+      setDataSourceStatus((prev) =>
+        prev.activeStudentSource === 'neon' && !prev.isLoadingActiveStudent
+          ? prev
+          : {
+              ...prev,
+              isLoadingActiveStudent: false,
+              activeStudentSource: 'neon',
+            }
+      );
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    setDataSourceStatus((prev) => ({
+      ...prev,
+      isLoadingActiveStudent: true,
+    }));
+
+    getOrFetchCohortDetail(targetStudentId)
+      .then((result) => {
+        if (cancelled) return;
+        if (result?.student) {
+          setDataSourceStatus((prev) => ({
+            ...prev,
+            activeStudentSource: 'neon',
+            isLoadingActiveStudent: false,
+            lastSyncedAt: new Date().toISOString(),
+          }));
+        } else {
+          setDataSourceStatus((prev) => ({
+            ...prev,
+            activeStudentSource: 'mock-fallback',
+            isLoadingActiveStudent: false,
+          }));
+        }
+      })
+      .catch((err) => {
+        if (cancelled || err?.name === 'AbortError') return;
+        setDataSourceStatus((prev) => ({
+          ...prev,
+          activeStudentSource: 'mock-fallback',
+          isLoadingActiveStudent: false,
+          lastError: err?.message || 'Student endpoint unavailable; using local mock fallback.',
+        }));
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [targetStudentId, activeRegisteredStudent]);
+
+  const studentsWithLiveDetails = useMemo(
+    () =>
+      students.map((s) =>
+        dbStudentDetailsById[s.id] ? dbStudentDetailsById[s.id] : s
+      ),
+    [students, dbStudentDetailsById]
+  );
+
+  const institutionalSummary = useMemo(
+    () =>
+      computeInstitutionalSummary(
+        studentsWithLiveDetails,
+        effectiveSchools,
+        adminSemesterNumber,
+        competencyConfig,
+        PATHWAY_CATALOG
+      ),
+    [studentsWithLiveDetails, effectiveSchools, adminSemesterNumber, competencyConfig]
+  );
+
+  const tnpSummary = useMemo(
+    () =>
+      computeTnpSummary(
+        studentsWithLiveDetails,
+        effectiveSchools,
+        tnpSemesterNumber,
+        competencyConfig,
+        PATHWAY_CATALOG,
+        TNP_TRAINING_PROGRAMS,
+        tnpProgramEnrollments
+      ),
+    [studentsWithLiveDetails, effectiveSchools, tnpSemesterNumber, competencyConfig, tnpProgramEnrollments]
+  );
+
   const allStudentProfiles = useMemo(
-    () => [...registeredStudents, ...students],
-    [registeredStudents, students]
+    () => [...registeredStudents, ...studentsWithLiveDetails],
+    [registeredStudents, studentsWithLiveDetails]
   );
 
   const activeStudent = useMemo(
     () =>
-      allStudentProfiles.find((s) => s.id === studentUiState.activeStudentId) ||
+      activeRegisteredStudent ||
+      dbStudentDetailsById[targetStudentId] ||
+      students.find((s) => s.id === targetStudentId) ||
       students[0],
-    [allStudentProfiles, students, studentUiState.activeStudentId]
+    [activeRegisteredStudent, dbStudentDetailsById, students, targetStudentId]
   );
 
   const activeSemesterNumber = studentUiState.activeSemesterNumber || 6;
 
-  const activeStudentSnapshot = useMemo(
-    () =>
-      getHistoricalSnapshot(
-        activeStudent,
-        activeSemesterNumber,
-        competencyConfig,
-        PATHWAY_CATALOG
-      ),
-    [activeStudent, activeSemesterNumber, competencyConfig]
-  );
+  const activeStudentSnapshot = useMemo(() => {
+    const baseSnapshot = getHistoricalSnapshot(
+      activeStudent,
+      activeSemesterNumber,
+      competencyConfig,
+      PATHWAY_CATALOG
+    );
+    if (!baseSnapshot) return null;
+
+    // Prefer database-provided recommendedFacultySessions when available
+    const dbFacultySessions =
+      activeStudent?.semesterFacultySessions?.[baseSnapshot.semesterNumber];
+    if (Array.isArray(dbFacultySessions) && dbFacultySessions.length > 0) {
+      return {
+        ...baseSnapshot,
+        recommendedFacultySessions: dbFacultySessions,
+      };
+    }
+
+    return baseSnapshot;
+  }, [activeStudent, activeSemesterNumber, competencyConfig]);
 
   const activeStudentActivities = useMemo(
     () => studentUiState.enrolledActivities?.[activeStudent?.id] || [],
@@ -269,6 +610,8 @@ export function EcosystemProvider({ children }) {
   };
 
   const updateCompetencyConfig = (updater) => {
+    hasStoredConfigOverrideRef.current = true;
+    setHasCustomConfigOverride(true);
     setCompetencyConfig((prev) => (typeof updater === 'function' ? updater(prev) : updater));
   };
 
@@ -579,7 +922,9 @@ export function EcosystemProvider({ children }) {
   };
 
   const resetAllDemoData = () => {
-    setCompetencyConfig(DEFAULT_COMPETENCY_CONFIG);
+    hasStoredConfigOverrideRef.current = false;
+    setHasCustomConfigOverride(false);
+    setCompetencyConfig(dbCompetencyConfigRef.current || DEFAULT_COMPETENCY_CONFIG);
     setStudents(CASE_STUDY_STUDENTS);
     setRegisteredStudents([]);
     setSessionDocumentUrls((prev) => {
@@ -605,10 +950,12 @@ export function EcosystemProvider({ children }) {
   };
 
   const value = {
-    schools: ANALYTICS_SCHOOLS || CONFIRMED_SCHOOLS,
+    schools: effectiveSchools,
+    apiStudentDirectory,
+    dataSourceStatus,
     competencyConfig,
     updateCompetencyConfig,
-    students,
+    students: studentsWithLiveDetails,
     setStudents,
     registeredStudents,
     allStudentProfiles,

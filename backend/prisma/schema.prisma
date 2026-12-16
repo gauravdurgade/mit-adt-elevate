@@ -1,0 +1,169 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model School {
+  id                     String            @id
+  code                   String            @unique
+  name                   String
+  shortName              String
+  enabledForRegistration Boolean           @default(true)
+  enabledForAnalytics    Boolean           @default(false)
+  hasCaseStudy           Boolean           @default(false)
+  departments            Json?
+  courses                Json?
+  samplePrograms         Json?
+  createdAt              DateTime          @default(now())
+  updatedAt              DateTime          @updatedAt
+
+  students               Student[]
+  learningPathways       LearningPathway[]
+}
+
+model Student {
+  id                   String             @id @default(cuid())
+  registrationCode     String?            @unique
+  enrollmentNo         String?            @unique
+  name                 String
+  email                String?
+  phone                String?
+  program              String?
+  department           String?
+  cohort               String?
+  mentorLabel          String?
+  careerTrack          String?
+  careerInterests      Json?
+  isCaseStudy          Boolean            @default(false)
+  isAlternativeJourney Boolean            @default(false)
+  journeyBadge         String?
+  freshersProfile      Json?
+  diagnosticSummary    String?
+  initialBaseline      Json?
+  finalProfileSummary  Json?
+  schoolId             String?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  school               School?            @relation(fields: [schoolId], references: [id], onDelete: SetNull)
+  assessments          Assessment[]
+  learningPathways     LearningPathway[]
+  learningActivities   LearningActivity[]
+
+  @@index([schoolId])
+  @@index([isCaseStudy])
+}
+
+model Competency {
+  id                String             @id
+  name              String
+  shortName         String
+  description       String?
+  weight            Float
+  displayOrder      Int
+  rubricBands       Json?
+  yearTargets       Json?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  assessmentResults AssessmentResult[]
+  learningActivities LearningActivity[]
+}
+
+model Assessment {
+  id                      String             @id @default(cuid())
+  studentId               String
+  semesterNumber          Int
+  academicYear            Int
+  yearLabel               String
+  semesterCode            String
+  cycleLabel              String?
+  assessmentType          String             @default("SEMESTER")
+  status                  String             @default("COMPLETED")
+  sgpa                    Float?
+  cgpa                    Float?
+  overallScore            Float?
+  journeyStage            String?
+  assessmentSummary       String?
+  sportsEvidence          String?
+  careerEvidenceNote      String?
+  pathwayUpdate           String?
+  completedInterventions  Json?
+  projectsAndAchievements Json?
+  submittedAt             DateTime?
+  createdAt               DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
+
+  student                 Student            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  results                 AssessmentResult[]
+
+  @@unique([studentId, semesterNumber])
+  @@index([studentId])
+}
+
+model AssessmentResult {
+  id               String     @id @default(cuid())
+  assessmentId     String
+  competencyId     String
+  score            Float
+  targetScore      Float?
+  gapPoints        Float?
+  proficiencyLevel String?
+  evidenceNote     String?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  assessment       Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  competency       Competency @relation(fields: [competencyId], references: [id], onDelete: Restrict)
+
+  @@unique([assessmentId, competencyId])
+  @@index([competencyId])
+}
+
+model LearningPathway {
+  id                         String             @id @default(cuid())
+  studentId                  String
+  schoolId                   String?
+  semesterNumber             Int
+  title                      String
+  summary                    String?
+  recommendedFacultySessions Json?
+  createdAt                  DateTime           @default(now())
+  updatedAt                  DateTime           @updatedAt
+
+  student                    Student            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  school                     School?            @relation(fields: [schoolId], references: [id], onDelete: SetNull)
+  activities                 LearningActivity[]
+
+  @@unique([studentId, semesterNumber])
+  @@index([schoolId])
+}
+
+model LearningActivity {
+  id               String           @id @default(cuid())
+  pathwayId        String?
+  studentId        String
+  competencyId     String?
+  catalogCode      String?
+  title            String
+  format           String?
+  duration         String?
+  sourceType       String           @default("CATALOG")
+  status           String           @default("ENROLLED")
+  enrolledSemester Int?
+  completedAt      DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  pathway          LearningPathway? @relation(fields: [pathwayId], references: [id], onDelete: SetNull)
+  student          Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  competency       Competency?      @relation(fields: [competencyId], references: [id], onDelete: SetNull)
+
+  @@index([studentId])
+  @@index([pathwayId])
+  @@index([competencyId])
+}
